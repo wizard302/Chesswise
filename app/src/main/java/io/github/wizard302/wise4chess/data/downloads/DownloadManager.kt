@@ -43,6 +43,9 @@ enum class DownloadProblem {
 
     /** Not enough free space. */
     NO_SPACE,
+
+    /** The app may not use the network: GrapheneOS lets the user withdraw that permission. */
+    NO_PERMISSION,
 }
 
 /** The start of an HTTP response body. [offset] is where it starts in the file: 0 if the server ignored the range. */
@@ -93,6 +96,8 @@ class DownloadManager(
     /** Bytes that can still be written to a directory. */
     private val freeSpace: (File) -> Long,
     private val spec: (Asset) -> FileSpec = Asset::spec,
+    /** Whether the app may use the network now; asked before each download. */
+    val networkAllowed: () -> Boolean = { true },
 ) {
     private val jobs = HashMap<Asset, Job>()
     private val mutableStates = MutableStateFlow(Asset.entries.associateWith { initialState(it) })
@@ -105,6 +110,10 @@ class DownloadManager(
     @Synchronized
     fun download(asset: Asset) {
         if (jobs[asset]?.isActive == true || file(asset) != null) return
+        if (!networkAllowed()) {
+            set(asset, AssetState.Failed(DownloadProblem.NO_PERMISSION, partFile(asset).length()))
+            return
+        }
         jobs[asset] = scope.launch { fetch(asset, coroutineContext[Job]!!) }
     }
 
@@ -113,6 +122,17 @@ class DownloadManager(
     fun cancel(asset: Asset) {
         jobs.remove(asset)?.cancel()
         set(asset, AssetState.Missing(partFile(asset).length()))
+    }
+
+    /** Once the network is allowed again, downloads refused for want of it are simply missing. */
+    @Synchronized
+    fun recheckPermission() {
+        if (!networkAllowed()) return
+        for ((asset, state) in states.value) {
+            if (state is AssetState.Failed && state.problem == DownloadProblem.NO_PERMISSION) {
+                set(asset, AssetState.Missing(state.partial))
+            }
+        }
     }
 
     @Synchronized

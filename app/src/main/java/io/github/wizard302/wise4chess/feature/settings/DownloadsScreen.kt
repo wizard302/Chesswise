@@ -1,5 +1,9 @@
 package io.github.wizard302.wise4chess.feature.settings
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -16,6 +20,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -44,6 +52,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import io.github.wizard302.wise4chess.R
@@ -72,6 +81,17 @@ class DownloadsViewModel(
     private val openStream: (String) -> InputStream?,
 ) : ViewModel() {
     val states: StateFlow<Map<Asset, AssetState>> = downloads.states
+
+    private val mutableNetworkAllowed = MutableStateFlow(downloads.networkAllowed())
+
+    /** Whether the app may use the network; GrapheneOS lets the user withdraw that. */
+    val networkAllowed: StateFlow<Boolean> = mutableNetworkAllowed.asStateFlow()
+
+    /** Asks again, as the user may have come back from the system settings. */
+    fun recheckPermission() {
+        mutableNetworkAllowed.value = downloads.networkAllowed()
+        downloads.recheckPermission()
+    }
 
     private val mutableImporting = MutableStateFlow(false)
     val importing: StateFlow<Boolean> = mutableImporting.asStateFlow()
@@ -117,6 +137,11 @@ fun DownloadsScreen(
     val states by viewModel.states.collectAsStateWithLifecycle()
     val importing by viewModel.importing.collectAsStateWithLifecycle()
     val result by viewModel.result.collectAsStateWithLifecycle()
+    val networkAllowed by viewModel.networkAllowed.collectAsStateWithLifecycle()
+    LifecycleResumeEffect(viewModel) {
+        viewModel.recheckPermission()
+        onPauseOrDispose {}
+    }
     val snackbar = remember { SnackbarHostState() }
     var deleting by rememberSaveable { mutableStateOf<Asset?>(null) }
     val chooseFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -150,6 +175,7 @@ fun DownloadsScreen(
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
+            if (!networkAllowed) NoNetworkPermission()
             SectionTitle("Stockfish")
             Explanation(stringResource(R.string.downloads_stockfish_description))
             val network = Asset.STOCKFISH_NETWORK
@@ -234,6 +260,40 @@ internal fun titleOf(asset: Asset): Int = when (asset) {
     Asset.MAIA_79M -> R.string.downloads_maia_79m_title
 }
 
+/** Says that the network is forbidden to the app and leads to where it can be allowed. */
+@Composable
+private fun NoNetworkPermission() {
+    val context = LocalContext.current
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.errorContainer,
+            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        ),
+    ) {
+        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp)) {
+            Text(stringResource(R.string.downloads_no_permission), style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.size(4.dp))
+            Text(stringResource(R.string.downloads_no_permission_description), style = MaterialTheme.typography.bodyMedium)
+            Button(
+                onClick = {
+                    val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+                    try {
+                        context.startActivity(intent)
+                    } catch (_: ActivityNotFoundException) {
+                        context.startActivity(Intent(Settings.ACTION_SETTINGS))
+                    }
+                },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.onErrorContainer,
+                    contentColor = MaterialTheme.colorScheme.errorContainer,
+                ),
+                modifier = Modifier.align(Alignment.End).padding(top = 8.dp, bottom = 8.dp),
+            ) { Text(stringResource(R.string.downloads_open_app_settings)) }
+        }
+    }
+}
+
 @Composable
 private fun Explanation(text: String) {
     Text(
@@ -273,6 +333,7 @@ private fun AssetRow(
                 DownloadProblem.NETWORK -> R.string.downloads_failed_network
                 DownloadProblem.CORRUPT -> R.string.downloads_failed_corrupt
                 DownloadProblem.NO_SPACE -> R.string.downloads_failed_space
+                DownloadProblem.NO_PERMISSION -> R.string.downloads_failed_permission
             },
         )
     }

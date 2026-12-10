@@ -57,8 +57,8 @@ class DownloadManagerTest {
         FetchResponse(offset, stream)
     }
 
-    private fun manager(fetcher: Fetcher, free: Long = Long.MAX_VALUE) =
-        DownloadManager(folder.root, scope, fetcher, { free }, { spec })
+    private fun manager(fetcher: Fetcher, free: Long = Long.MAX_VALUE, allowed: () -> Boolean = { true }) =
+        DownloadManager(folder.root, scope, fetcher, { free }, { spec }, allowed)
 
     private fun DownloadManager.await(asset: Asset = Asset.MAIA_5M, done: (AssetState) -> Boolean): AssetState = runBlocking {
         withTimeout(10_000) { states.first { done(it.getValue(asset)) }.getValue(asset) }
@@ -131,6 +131,25 @@ class DownloadManagerTest {
         downloads.download(Asset.MAIA_5M)
         assertEquals(AssetState.Failed(DownloadProblem.NO_SPACE, 0), downloads.await(done = finished))
         assertEquals(emptyList<Pair<String, Long>>(), requests)
+    }
+
+    @Test
+    fun refusesWithoutTheNetworkPermissionUntilItIsGranted() {
+        var allowed = false
+        val downloads = manager(server(), allowed = { allowed })
+        downloads.download(Asset.MAIA_5M)
+        assertEquals(AssetState.Failed(DownloadProblem.NO_PERMISSION, 0), downloads.states.value.getValue(Asset.MAIA_5M))
+        assertEquals(emptyList<Pair<String, Long>>(), requests)
+
+        // Still forbidden: nothing changes.
+        downloads.recheckPermission()
+        assertEquals(AssetState.Failed(DownloadProblem.NO_PERMISSION, 0), downloads.states.value.getValue(Asset.MAIA_5M))
+
+        allowed = true
+        downloads.recheckPermission()
+        assertEquals(AssetState.Missing(), downloads.states.value.getValue(Asset.MAIA_5M))
+        downloads.download(Asset.MAIA_5M)
+        assertEquals(AssetState.Installed(File(folder.root, "net.bin")), downloads.await(done = finished))
     }
 
     @Test

@@ -1,7 +1,9 @@
 package io.github.wizard302.wise4chess
 
+import android.Manifest
 import android.app.Application
 import android.content.Context
+import android.content.pm.PackageManager
 import android.os.storage.StorageManager
 import androidx.core.net.toUri
 import io.github.wizard302.wise4chess.core.chess.Openings
@@ -45,7 +47,15 @@ class AppContainer(context: Context) {
     private val currentSettings: StateFlow<AppSettings> = settings.settings.stateIn(scope, SharingStarted.Eagerly, AppSettings())
 
     /** Networks downloaded on request: the full Stockfish network and the Maia models. */
-    val downloads = DownloadManager(File(appContext.filesDir, "networks"), scope, HttpFetcher, ::allocatableBytes)
+    val downloads = DownloadManager(
+        directory = File(appContext.filesDir, "networks"),
+        scope = scope,
+        fetcher = HttpFetcher,
+        freeSpace = ::allocatableBytes,
+        // INTERNET is granted at install everywhere but GrapheneOS, where it is the "Network"
+        // permission the user can withdraw, or which may not be granted on update.
+        networkAllowed = { appContext.checkSelfPermission(Manifest.permission.INTERNET) == PackageManager.PERMISSION_GRANTED },
+    )
 
     /** Free space for [directory], counting cached data the system would clear to make room. */
     private fun allocatableBytes(directory: File): Long {

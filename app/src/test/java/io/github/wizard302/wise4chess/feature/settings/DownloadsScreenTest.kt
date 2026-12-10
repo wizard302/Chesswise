@@ -1,20 +1,26 @@
 package io.github.wizard302.wise4chess.feature.settings
 
 import android.os.Looper
+import android.provider.Settings
+import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import io.github.wizard302.wise4chess.core.ui.theme.Wise4ChessTheme
+import androidx.lifecycle.Lifecycle
 import io.github.wizard302.wise4chess.data.downloads.Asset
+import io.github.wizard302.wise4chess.data.downloads.AssetState
 import io.github.wizard302.wise4chess.data.downloads.DownloadManager
 import io.github.wizard302.wise4chess.data.downloads.FetchResponse
 import io.github.wizard302.wise4chess.data.downloads.Fetcher
@@ -34,6 +40,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
@@ -43,7 +50,7 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [36], qualifiers = "w412dp-h915dp-420dpi")
 class DownloadsScreenTest {
     @get:Rule
-    val compose = createComposeRule()
+    val compose = createAndroidComposeRule<ComponentActivity>()
 
     @get:Rule
     val folder = TemporaryFolder()
@@ -51,10 +58,10 @@ class DownloadsScreenTest {
     private val offline = Fetcher { _, _ -> throw IOException("offline") }
 
     /** 5M installed (a file of the right size is taken as installed), 79M half downloaded. */
-    private fun downloads(): DownloadManager {
+    private fun downloads(allowed: () -> Boolean = { true }): DownloadManager {
         RandomAccessFile(File(folder.root, Asset.MAIA_5M.fileName), "rw").use { it.setLength(Asset.MAIA_5M.size) }
         RandomAccessFile(File(folder.root, Asset.MAIA_79M.fileName + ".part"), "rw").use { it.setLength(120_000_000) }
-        return DownloadManager(folder.root, CoroutineScope(SupervisorJob() + Dispatchers.Default), offline, { Long.MAX_VALUE })
+        return DownloadManager(folder.root, CoroutineScope(SupervisorJob() + Dispatchers.Default), offline, { Long.MAX_VALUE }, networkAllowed = allowed)
     }
 
     private fun show(manager: DownloadManager): () -> AppSettings {
@@ -90,10 +97,37 @@ class DownloadsScreenTest {
     }
 
     @Test
+    fun saysWhenTheNetworkIsForbiddenAndLeadsToTheSettings() {
+        var allowed = false
+        val manager = downloads { allowed }
+        show(manager)
+        compose.onNodeWithText("The app is not allowed to use the network").assertExists()
+        manager.download(Asset.MAIA_23M)
+        compose.waitForIdle()
+        compose.onNodeWithText("No network access", substring = true).assertExists()
+        compose.onRoot().captureRoboImage("build/outputs/roborazzi/downloads_no_permission.png")
+
+        compose.onNodeWithText("Open app settings").performClick()
+        val intent = shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity
+        assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, intent.action)
+        assertEquals("package:io.github.wizard302.wise4chess", intent.dataString)
+
+        // Back from the settings with the permission granted: the warning goes.
+        allowed = true
+        compose.activityRule.scenario.moveToState(Lifecycle.State.STARTED)
+        compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        compose.waitForIdle()
+        compose.onAllNodes(hasText("not allowed to use the network", substring = true)).assertCountEquals(0)
+        compose.onAllNodes(hasText("No network access", substring = true)).assertCountEquals(0)
+        assertEquals(AssetState.Missing(), manager.states.value.getValue(Asset.MAIA_23M))
+    }
+
+    @Test
     @Config(qualifiers = "ru-w412dp-h915dp-420dpi")
     fun inRussian() {
-        show(downloads())
+        show(downloads { false })
         compose.onNodeWithText("Полная сеть Stockfish").assertExists()
+        compose.onNodeWithText("Приложению запрещён доступ к сети").assertExists()
         compose.onRoot().captureRoboImage("build/outputs/roborazzi/downloads_ru.png")
     }
 

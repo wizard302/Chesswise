@@ -257,6 +257,10 @@
     <string name="downloads_failed_network">Download failed: no connection. Try again later.</string>
     <string name="downloads_failed_corrupt">The downloaded file was damaged. Try again.</string>
     <string name="downloads_failed_space">Not enough free space</string>
+    <string name="downloads_failed_permission">No network access</string>
+    <string name="downloads_no_permission">The app is not allowed to use the network</string>
+    <string name="downloads_no_permission_description">Networks cannot be downloaded until the Network permission is allowed in the app’s system settings. A file downloaded by hand can still be installed below.</string>
+    <string name="downloads_open_app_settings">Open app settings</string>
     <string name="downloads_import_description">Downloaded a network yourself, from the same source? The app recognises the file by its checksum.</string>
     <string name="downloads_import">Install from a file</string>
     <string name="downloads_imported">Installed: %1$s</string>

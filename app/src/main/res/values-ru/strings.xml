@@ -263,6 +263,10 @@
     <string name="downloads_failed_network">Не удалось скачать: нет связи. Попробуйте позже.</string>
     <string name="downloads_failed_corrupt">Файл пришёл повреждённым. Попробуйте ещё раз.</string>
     <string name="downloads_failed_space">Недостаточно свободного места</string>
+    <string name="downloads_failed_permission">Нет доступа к сети</string>
+    <string name="downloads_no_permission">Приложению запрещён доступ к сети</string>
+    <string name="downloads_no_permission_description">Сети не скачаются, пока в системных настройках приложения не разрешён доступ к сети (разрешение «Сеть»). Файл, скачанный вручную, можно установить ниже.</string>
+    <string name="downloads_open_app_settings">Открыть настройки приложения</string>
     <string name="downloads_import_description">Скачали сеть сами, из того же источника? Приложение узнает файл по контрольной сумме.</string>
     <string name="downloads_import">Установить из файла</string>
     <string name="downloads_imported">Установлено: %1$s</string>
