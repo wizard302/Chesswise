@@ -1,5 +1,5 @@
 // Maia-3 forward pass: the network of https://github.com/CSSLab/maia3 written out in plain C++
-// for inference only. Wise4Chess, GPL-3.0-or-later.
+// for inference only. Chesswise, GPL-3.0-or-later.
 #pragma once
 
 #include <cstddef>

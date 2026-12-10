@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "io.github.wizard302.wise4chess.engines.maia"
+    namespace = "io.github.wizard302.chesswise.engines.maia"
     compileSdk = 37
     ndkVersion = "30.0.16248370"
 
@@ -61,7 +61,7 @@ val buildMaiaHost = tasks.register<Exec>("buildMaiaHost") {
 
 tasks.withType<Test>().configureEach {
     dependsOn(buildMaiaHost)
-    systemProperty("wise4chess.maia.library", hostBuild.get().file("libmaia.so").asFile.absolutePath)
-    // The real networks, when present: WISE4CHESS_MAIA_DIR holds maia3-5m.pt and friends.
-    System.getenv("WISE4CHESS_MAIA_DIR")?.let { environment("WISE4CHESS_MAIA_DIR", it) }
+    systemProperty("chesswise.maia.library", hostBuild.get().file("libmaia.so").asFile.absolutePath)
+    // The real networks, when present: CHESSWISE_MAIA_DIR holds maia3-5m.pt and friends.
+    System.getenv("CHESSWISE_MAIA_DIR")?.let { environment("CHESSWISE_MAIA_DIR", it) }
 }

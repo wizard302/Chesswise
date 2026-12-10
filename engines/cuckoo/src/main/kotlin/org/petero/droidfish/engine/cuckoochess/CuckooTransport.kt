@@ -5,7 +5,7 @@ import chess.ComputerPlayer
 import chess.Move
 import chess.Position
 import chess.TextIO
-import io.github.wizard302.wise4chess.core.engine.UciTransport
+import io.github.wizard302.chesswise.core.engine.UciTransport
 import java.io.IOException
 import org.petero.droidfish.engine.LocalPipe
 

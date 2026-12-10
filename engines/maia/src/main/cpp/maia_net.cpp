@@ -1,4 +1,4 @@
-// Maia-3 forward pass. Wise4Chess, GPL-3.0-or-later.
+// Maia-3 forward pass. Chesswise, GPL-3.0-or-later.
 //
 // The arithmetic follows the model definition in CSSLab/maia3 (maia3/models.py, MAIA3Model),
 // written anew: post-norm transformer blocks with RMSNorm, GELU feed-forward, attention with

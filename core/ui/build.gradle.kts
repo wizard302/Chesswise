@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "io.github.wizard302.wise4chess.core.ui"
+    namespace = "io.github.wizard302.chesswise.core.ui"
     compileSdk = 37
 
     defaultConfig {

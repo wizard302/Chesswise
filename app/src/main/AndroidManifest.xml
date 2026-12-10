@@ -5,13 +5,13 @@
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application
-        android:name=".Wise4ChessApplication"
+        android:name=".ChesswiseApplication"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Wise4Chess">
+        android:theme="@style/Theme.Chesswise">
         <activity
             android:name=".MainActivity"
             android:exported="true">

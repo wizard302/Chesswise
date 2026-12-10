@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Wise4Chess</string>
+    <string name="app_name" translatable="false">Chesswise</string>
 
     <string name="nav_play">Play</string>
     <string name="nav_puzzles">Puzzles</string>

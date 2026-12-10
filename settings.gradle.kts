@@ -22,7 +22,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Wise4Chess"
+rootProject.name = "Chesswise"
 include(":app")
 include(":core:analysis")
 include(":core:chess")

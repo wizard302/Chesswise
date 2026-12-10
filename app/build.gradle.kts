@@ -8,29 +8,29 @@ plugins {
 
 // Release signing credentials live outside the project — in the user-global
 // ~/.gradle/gradle.properties, never in the repo:
-//   wise4chess.signing.storeFile / .storePassword / .keyAlias / .keyPassword
+//   chesswise.signing.storeFile / .storePassword / .keyAlias / .keyPassword
 // When they are absent — other machines, CI — release builds fall back to debug
 // signing so the build still works.
-val signingStoreFile = (findProperty("wise4chess.signing.storeFile") as String?)
+val signingStoreFile = (findProperty("chesswise.signing.storeFile") as String?)
     ?.trim()
     ?.replaceFirst(Regex("^~"), System.getProperty("user.home"))
     ?.let(::File)
     ?.takeIf { it.isFile }
-val signingStorePassword = (findProperty("wise4chess.signing.storePassword") as String?)?.takeIf { it.isNotBlank() }
-val signingKeyAlias = (findProperty("wise4chess.signing.keyAlias") as String?)?.takeIf { it.isNotBlank() }
-val signingKeyPassword = (findProperty("wise4chess.signing.keyPassword") as String?)?.takeIf { it.isNotBlank() }
+val signingStorePassword = (findProperty("chesswise.signing.storePassword") as String?)?.takeIf { it.isNotBlank() }
+val signingKeyAlias = (findProperty("chesswise.signing.keyAlias") as String?)?.takeIf { it.isNotBlank() }
+val signingKeyPassword = (findProperty("chesswise.signing.keyPassword") as String?)?.takeIf { it.isNotBlank() }
 // All four must be present — a half-configured keystore would fail mid-build.
 val hasReleaseSigning =
     signingStoreFile != null && signingStorePassword != null && signingKeyAlias != null && signingKeyPassword != null
 
 android {
-    namespace = "io.github.wizard302.wise4chess"
+    namespace = "io.github.wizard302.chesswise"
     compileSdk = 37
     // For stripping the native libraries of the engine modules when packaging.
     ndkVersion = "30.0.16248370"
 
     defaultConfig {
-        applicationId = "io.github.wizard302.wise4chess"
+        applicationId = "io.github.wizard302.chesswise"
         minSdk = 26
         targetSdk = 37
         versionCode = 200
@@ -90,7 +90,7 @@ android {
             it.systemProperty("roborazzi.test.record", "true")
             // Maia's C++ code built for this machine, for the tests that run a tiny network.
             it.dependsOn(":engines:maia:buildMaiaHost")
-            it.systemProperty("wise4chess.maia.library", rootProject.file("engines/maia/build/maia-host/libmaia.so").absolutePath)
+            it.systemProperty("chesswise.maia.library", rootProject.file("engines/maia/build/maia-host/libmaia.so").absolutePath)
             // Robolectric reaches into JDK internals to emulate Android's shared memory.
             it.jvmArgs(
                 "--add-opens=java.base/java.io=ALL-UNNAMED",

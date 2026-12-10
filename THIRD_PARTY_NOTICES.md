@@ -1,6 +1,6 @@
 # Third-party notices
 
-Wise4Chess is licensed under the GNU General Public License v3.0 or later (see `LICENSE`).
+Chesswise is licensed under the GNU General Public License v3.0 or later (see `LICENSE`).
 This file lists third-party code, data and artwork that ships with the app. Every addition
 must be recorded here together with its source and license.
 

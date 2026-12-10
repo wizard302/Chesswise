@@ -9,7 +9,7 @@ plugins {
 }
 
 android {
-    namespace = "io.github.wizard302.wise4chess.engines.stockfish"
+    namespace = "io.github.wizard302.chesswise.engines.stockfish"
     compileSdk = 37
     ndkVersion = "30.0.16248370"
 

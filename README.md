@@ -1,4 +1,4 @@
-# Wise4Chess
+# Chesswise
 
 An offline chess app for Android: play, analyse and study in one place. Free and open source,
 no ads, no accounts, no tracking.

@@ -1,4 +1,4 @@
-// JNI bridge for the Maia-3 network. Wise4Chess, GPL-3.0-or-later.
+// JNI bridge for the Maia-3 network. Chesswise, GPL-3.0-or-later.
 #include <jni.h>
 
 #include <memory>
@@ -21,7 +21,7 @@ maia::Network *network(jlong handle) { return reinterpret_cast<maia::Network *>(
 
 extern "C" {
 
-JNIEXPORT jlong JNICALL Java_io_github_wizard302_wise4chess_engines_maia_MaiaNative_create(
+JNIEXPORT jlong JNICALL Java_io_github_wizard302_chesswise_engines_maia_MaiaNative_create(
     JNIEnv *env, jclass, jstring path, jintArray config, jobjectArray names, jlongArray offsets, jlongArray counts) {
     const char *chars = env->GetStringUTFChars(path, nullptr);
     std::string file(chars);
@@ -56,12 +56,12 @@ JNIEXPORT jlong JNICALL Java_io_github_wizard302_wise4chess_engines_maia_MaiaNat
     }
 }
 
-JNIEXPORT void JNICALL Java_io_github_wizard302_wise4chess_engines_maia_MaiaNative_setThreads(
+JNIEXPORT void JNICALL Java_io_github_wizard302_chesswise_engines_maia_MaiaNative_setThreads(
     JNIEnv *, jclass, jlong handle, jint threads) {
     network(handle)->setThreads(threads);
 }
 
-JNIEXPORT void JNICALL Java_io_github_wizard302_wise4chess_engines_maia_MaiaNative_evaluate(
+JNIEXPORT void JNICALL Java_io_github_wizard302_chesswise_engines_maia_MaiaNative_evaluate(
     JNIEnv *env, jclass, jlong handle, jfloatArray features, jfloat selfElo, jfloat oppoElo, jfloatArray policy,
     jfloatArray value) {
     std::vector<float> in(env->GetArrayLength(features));
@@ -72,7 +72,7 @@ JNIEXPORT void JNICALL Java_io_github_wizard302_wise4chess_engines_maia_MaiaNati
     env->SetFloatArrayRegion(value, 0, maia::kValueSize, v);
 }
 
-JNIEXPORT void JNICALL Java_io_github_wizard302_wise4chess_engines_maia_MaiaNative_destroy(JNIEnv *, jclass,
+JNIEXPORT void JNICALL Java_io_github_wizard302_chesswise_engines_maia_MaiaNative_destroy(JNIEnv *, jclass,
                                                                                             jlong handle) {
     delete network(handle);
 }
