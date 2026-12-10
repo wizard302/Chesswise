@@ -19,7 +19,16 @@ import io.github.wizard302.chesswise.core.chess.Square
 import io.github.wizard302.chesswise.core.chess.parseSan
 import io.github.wizard302.chesswise.core.ui.board.CHESS_BOARD_TAG
 import io.github.wizard302.chesswise.core.ui.theme.ChesswiseTheme
+import io.github.wizard302.chesswise.core.puzzles.Glicko
+import io.github.wizard302.chesswise.data.puzzles.PuzzleSetKind
+import io.github.wizard302.chesswise.data.puzzles.PuzzleSetSummary
 import io.github.wizard302.chesswise.feature.editor.EditorScreen
+import io.github.wizard302.chesswise.feature.puzzles.PuzzleSetsScreen
+import io.github.wizard302.chesswise.feature.puzzles.PuzzleThemesScreen
+import io.github.wizard302.chesswise.feature.puzzles.PuzzlesHomeUiState
+import io.github.wizard302.chesswise.feature.puzzles.PuzzlesScreen
+import io.github.wizard302.chesswise.feature.puzzles.ThemeCount
+import io.github.wizard302.chesswise.settings.PuzzleDifficulty
 import io.github.wizard302.chesswise.feature.play.GameScreen
 import io.github.wizard302.chesswise.data.SavedGame
 import io.github.wizard302.chesswise.feature.play.GameSetup
@@ -88,6 +97,41 @@ class ScreenRenderTest {
     fun gameOverDialog() {
         val viewModel = game(GameSetup(), "f3", "e5", "g4", "Qh4#")
         render("game_over") { GameScreen(viewModel, onClose = {}, onAnalyse = {}) }
+    }
+
+    private val puzzlesHome = PuzzlesHomeUiState(
+        rating = Glicko(1634.0, 82.0, 0.06),
+        recent = listOf(true, true, false, true, true, true, false, true),
+        repeatCount = 7,
+        bestStreak = 14,
+        sets = listOf(
+            PuzzleSetSummary(1, "Mistakes", PuzzleSetKind.MISTAKES.name, 12, 5),
+            PuzzleSetSummary(2, "Polgar mates in two", PuzzleSetKind.IMPORTED.name, 306, 41),
+        ),
+        themes = listOf(ThemeCount("fork", 9120), ThemeCount("pin", 4205), ThemeCount("mateIn2", 7814), ThemeCount("smotheredMate", 512)),
+    )
+
+    @Composable
+    private fun PuzzlesHome() = PuzzlesScreen(
+        state = puzzlesHome,
+        difficulty = PuzzleDifficulty.NORMAL,
+        onDifficulty = {}, onSolve = {}, onThemes = {}, onRepeat = {}, onStreak = {}, onStorm = {}, onSet = {}, onSets = {},
+    )
+
+    @Test
+    fun puzzlesSection() = render("puzzles_home") { PuzzlesHome() }
+
+    @Test
+    @Config(qualifiers = "ru-w412dp-h915dp-420dpi")
+    fun puzzlesSectionInRussian() = render("puzzles_home_ru") { PuzzlesHome() }
+
+    @Test
+    @Config(qualifiers = "ru-w412dp-h915dp-420dpi")
+    fun puzzleThemes() = render("puzzle_themes_ru") { PuzzleThemesScreen(puzzlesHome.themes, onTheme = {}, onClose = {}) }
+
+    @Test
+    fun puzzleSets() = render("puzzle_sets") {
+        PuzzleSetsScreen(puzzlesHome, onImport = {}, onDismissOutcome = {}, onOpen = {}, onDelete = {}, onClose = {})
     }
 
     @Test

@@ -8,7 +8,7 @@ must be recorded here together with its source and license.
 
 | Component | Source | License |
 |---|---|---|
-| AndroidX (Core, Activity, Lifecycle, Navigation, Compose, Material 3) | <https://developer.android.com/jetpack/androidx> | Apache-2.0 |
+| AndroidX (Core, Activity, Lifecycle, Navigation, Compose, Material 3, Room, SQLite) | <https://developer.android.com/jetpack/androidx> | Apache-2.0 |
 | Kotlin standard library, kotlinx.serialization | <https://github.com/JetBrains/kotlin>, <https://github.com/Kotlin/kotlinx.serialization> | Apache-2.0 |
 | LLVM libc++ from the Android NDK, linked statically into the native engines and `libmaia.so` | <https://libcxx.llvm.org> | Apache-2.0 WITH LLVM-exception |
 
@@ -31,6 +31,7 @@ work for this project.
 | CuckooChess chess engine by Peter Österlund, with the UCI control code from DroidFish (`engines/cuckoo`, see its README) | <https://github.com/peterosterlund2/droidfish> | GPL-3.0-or-later |
 | Evaluation network `nn-61e7af4bb97d.nnue` (`engines/stockfish/nets`), embedded in the engine binary | <https://tests.stockfishchess.org/nns> | CC0-1.0 |
 | Chess opening names by the Lichess contributors (`app/src/main/assets/openings.tsv`, made by `tools/openings/fetch.py` from commit `48a8c0e`) | <https://github.com/lichess-org/chess-openings> | CC0-1.0 |
+| Chess puzzles from the Lichess puzzle database (`app/src/main/assets/puzzles.tsv`: 102 108 puzzles chosen by `tools/puzzles/build.py` from the dump of 2026-12-01, `lichess_db_puzzle.csv.zst`, SHA-256 `5ca83388981ff2f480ebc2e18f532bef820ec89312ec0583cd5c19a9d52ef12a`) | <https://database.lichess.org/#puzzles> | CC0-1.0 |
 
 ### Downloaded on request (not part of the app)
 
@@ -51,6 +52,8 @@ Reimplemented from their published descriptions and source; no code was copied.
 |---|---|---|
 | Winning chances from centipawns, move and game accuracy (`core/analysis/WinChance.kt`) | <https://github.com/lichess-org/lila> (`AccuracyPercent.scala`) | AGPL-3.0-or-later |
 | Sacrifice test and the rules for "!!" and "!" moves (`core/analysis/Material.kt`, `Review.kt`) | <https://github.com/franciscoBSalgueiro/en-croissant> | GPL-3.0 |
+| Glicko-2 rating system (`core/puzzles/Glicko2.kt`), from Mark Glickman's description, with the bounds and constants Lichess uses for players | <http://www.glicko.net/glicko/glicko2.pdf>, <https://github.com/lichess-org/lila> | — (published algorithm), AGPL-3.0-or-later |
+| Puzzle selection in the spirit of MoveAPiece (well-established puzzles, equal numbers per rating band, picked by the hash of the id), `tools/puzzles/build.py` | <https://github.com/egdels/moveapiece> (`PUZZLE_PROVENANCE.md`) | GPL-3.0 |
 | Maia-3 forward pass, input encoding and move indexing (`engines/maia`), written in C++ and Kotlin to compute the same function as the model definition `MAIA3Model` and its UCI wrapper; checked against the original with `tools/maia3/reference.py` | <https://github.com/CSSLab/maia3> (`maia3/models.py`, `dataset.py`, `uci.py`, commit `1e13597`) | AGPL-3.0 |
 
 ## Development tools (not shipped in the app)

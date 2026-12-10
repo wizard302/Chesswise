@@ -11,7 +11,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -49,7 +52,17 @@ import io.github.wizard302.chesswise.feature.play.GameSetup
 import io.github.wizard302.chesswise.feature.play.GameViewModel
 import io.github.wizard302.chesswise.feature.play.PlayScreen
 import io.github.wizard302.chesswise.feature.play.TimeControl
+import io.github.wizard302.chesswise.feature.puzzles.PuzzleMode
+import io.github.wizard302.chesswise.feature.puzzles.PuzzleScreen
+import io.github.wizard302.chesswise.feature.puzzles.PuzzleSetsScreen
+import io.github.wizard302.chesswise.feature.puzzles.PuzzleThemesScreen
+import io.github.wizard302.chesswise.feature.puzzles.PuzzleViewModel
+import io.github.wizard302.chesswise.feature.puzzles.PuzzlesHomeViewModel
 import io.github.wizard302.chesswise.feature.puzzles.PuzzlesScreen
+import io.github.wizard302.chesswise.feature.puzzles.themeName
+import io.github.wizard302.chesswise.navigation.PuzzleRoute
+import io.github.wizard302.chesswise.navigation.PuzzleSetsRoute
+import io.github.wizard302.chesswise.navigation.PuzzleThemesRoute
 import io.github.wizard302.chesswise.feature.settings.SettingsScreen
 import io.github.wizard302.chesswise.navigation.AnalysisBoardRoute
 import io.github.wizard302.chesswise.navigation.AnalysisRoute
@@ -106,6 +119,12 @@ fun ChesswiseApp() {
         navController.navigate(AnalysisBoardRoute(review)) {
             popUpTo<AnalysisBoardRoute> { inclusive = true }
         }
+    }
+
+    /** The Puzzles section's state, for its home and the lists it opens. */
+    @Composable
+    fun puzzlesHome(): PuzzlesHomeViewModel = viewModel {
+        PuzzlesHomeViewModel(container.puzzles, { container.puzzleLibrary.await() }, container::openDocument, container::documentName)
     }
 
     /** Opens [fen] on the analysis board, from the position editor. */
@@ -175,7 +194,82 @@ fun ChesswiseApp() {
                         onOpenEditor = { navController.navigate(EditorRoute()) },
                     )
                 }
-                composable<PuzzlesRoute> { PuzzlesScreen() }
+                composable<PuzzlesRoute> {
+                    val viewModel = puzzlesHome()
+                    val state by viewModel.state.collectAsStateWithLifecycle()
+                    fun solve(mode: PuzzleMode, theme: String? = null, setId: Long = 0) =
+                        navController.navigate(PuzzleRoute(mode.name, theme, setId))
+                    PuzzlesScreen(
+                        state = state,
+                        difficulty = settings.puzzleDifficulty,
+                        onDifficulty = { scope.launch { settingsRepository.update(settings.copy(puzzleDifficulty = it)) } },
+                        onSolve = { solve(PuzzleMode.RATED) },
+                        onThemes = { navController.navigate(PuzzleThemesRoute) },
+                        onRepeat = { solve(PuzzleMode.REPEAT) },
+                        onStreak = { solve(PuzzleMode.STREAK) },
+                        onStorm = { solve(PuzzleMode.STORM) },
+                        onSet = { solve(PuzzleMode.SET, setId = it) },
+                        onSets = { navController.navigate(PuzzleSetsRoute) },
+                    )
+                }
+                composable<PuzzleThemesRoute> {
+                    val state by puzzlesHome().state.collectAsStateWithLifecycle()
+                    PuzzleThemesScreen(
+                        themes = state.themes,
+                        onTheme = { navController.navigate(PuzzleRoute(PuzzleMode.RATED.name, theme = it)) },
+                        onClose = { navController.popBackStack() },
+                    )
+                }
+                composable<PuzzleSetsRoute> {
+                    val viewModel = puzzlesHome()
+                    val state by viewModel.state.collectAsStateWithLifecycle()
+                    PuzzleSetsScreen(
+                        state = state,
+                        onImport = viewModel::importFile,
+                        onDismissOutcome = viewModel::dismissImportOutcome,
+                        onOpen = { navController.navigate(PuzzleRoute(PuzzleMode.SET.name, setId = it)) },
+                        onDelete = viewModel::deleteSet,
+                        onClose = { navController.popBackStack() },
+                    )
+                }
+                composable<PuzzleRoute> { entry ->
+                    val route = entry.toRoute<PuzzleRoute>()
+                    val mode = PuzzleMode.entries.firstOrNull { it.name == route.mode } ?: PuzzleMode.RATED
+                    val viewModel = viewModel {
+                        PuzzleViewModel(
+                            mode = mode,
+                            theme = route.theme,
+                            setId = route.setId,
+                            library = { container.puzzleLibrary.await() },
+                            repository = container.puzzles,
+                            difficulty = { settings.puzzleDifficulty },
+                            launchEngine = container.launchStockfish,
+                        )
+                    }
+                    var setName by remember { mutableStateOf<String?>(null) }
+                    LaunchedEffect(route.setId) {
+                        if (mode == PuzzleMode.SET) setName = container.puzzles.setName(route.setId)
+                    }
+                    val title = when (mode) {
+                        PuzzleMode.RATED -> route.theme?.let { theme -> themeName(theme)?.let { stringResource(it) } ?: theme }
+                            ?: stringResource(R.string.nav_puzzles)
+                        PuzzleMode.REPEAT -> stringResource(R.string.puzzles_repeat)
+                        PuzzleMode.SET -> setName.orEmpty()
+                        PuzzleMode.STREAK -> stringResource(R.string.puzzles_streak)
+                        PuzzleMode.STORM -> stringResource(R.string.puzzles_storm)
+                    }
+                    PuzzleScreen(
+                        viewModel = viewModel,
+                        title = title,
+                        onClose = { navController.popBackStack() },
+                        onAnalyse = {
+                            viewModel.analysis()?.let { analysis ->
+                                container.savedAnalysis.save(analysis)
+                                openAnalysisBoard()
+                            }
+                        },
+                    )
+                }
                 composable<LearnRoute> { LearnScreen() }
                 composable<AnalysisRoute> {
                     val viewModel = viewModel { AnalysisHomeViewModel(container.savedAnalysis, container::openDocument) }
@@ -195,6 +289,7 @@ fun ChesswiseApp() {
                 }
                 composable<AnalysisBoardRoute> { entry ->
                     val route = entry.toRoute<AnalysisBoardRoute>()
+                    val mistakesSetName = stringResource(R.string.puzzle_mistakes_set_name)
                     val viewModel = viewModel {
                         AnalysisViewModel(
                             launchEngine = container.launchStockfish,
@@ -211,6 +306,7 @@ fun ChesswiseApp() {
                         onClose = { navController.popBackStack() },
                         onEditPosition = { fen -> navController.navigate(EditorRoute(fen)) },
                         onPlay = ::startGame,
+                        onSaveMistakes = { mistakes -> container.puzzles.addMistakes(mistakes, mistakesSetName) },
                     )
                 }
                 composable<MoreRoute> { MoreScreen(onOpenSettings = { navController.navigate(SettingsRoute) }) }

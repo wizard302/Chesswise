@@ -22,6 +22,15 @@ enum class ReviewSpeed(val millisPerPosition: Long) {
     DEEP(3000),
 }
 
+/** How far from the player's rating the rated puzzles are chosen, as on Lichess. */
+enum class PuzzleDifficulty(val offset: Int) {
+    EASIEST(-600),
+    EASIER(-300),
+    NORMAL(0),
+    HARDER(300),
+    HARDEST(600),
+}
+
 /** The user's preferences. Defaults apply until something has been changed. */
 data class AppSettings(
     /** Pieces can be moved by dragging; tapping the piece and then the square always works. */
@@ -41,6 +50,7 @@ data class AppSettings(
     val analysisMaia: Boolean = true,
     /** The rating of that player. */
     val maiaElo: Int = 1500,
+    val puzzleDifficulty: PuzzleDifficulty = PuzzleDifficulty.NORMAL,
 )
 
 /** The current settings for any composable that needs them. */
@@ -66,6 +76,8 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
                 maiaModel = preferences[MAIA_MODEL] ?: "MAIA_5M",
                 analysisMaia = preferences[ANALYSIS_MAIA] ?: true,
                 maiaElo = (preferences[MAIA_ELO] ?: 1500).coerceIn(600, 2600),
+                puzzleDifficulty = PuzzleDifficulty.entries.firstOrNull { it.name == preferences[PUZZLE_DIFFICULTY] }
+                    ?: PuzzleDifficulty.NORMAL,
             )
         }
 
@@ -80,6 +92,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             it[MAIA_MODEL] = settings.maiaModel
             it[ANALYSIS_MAIA] = settings.analysisMaia
             it[MAIA_ELO] = settings.maiaElo
+            it[PUZZLE_DIFFICULTY] = settings.puzzleDifficulty.name
         }
     }
 
@@ -93,5 +106,6 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         val MAIA_MODEL = stringPreferencesKey("maia_model")
         val ANALYSIS_MAIA = booleanPreferencesKey("analysis_maia")
         val MAIA_ELO = intPreferencesKey("maia_elo")
+        val PUZZLE_DIFFICULTY = stringPreferencesKey("puzzle_difficulty")
     }
 }

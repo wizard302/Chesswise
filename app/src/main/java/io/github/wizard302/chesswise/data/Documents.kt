@@ -2,6 +2,7 @@ package io.github.wizard302.chesswise.data
 
 import android.content.Context
 import android.net.Uri
+import android.provider.OpenableColumns
 import io.github.wizard302.chesswise.feature.analysis.DocumentTooLargeException
 import java.io.FilterInputStream
 import java.io.IOException
@@ -54,4 +55,15 @@ private class LimitedInputStream(input: InputStream, private val limit: Long) : 
         count += bytes
         if (count > limit) throw DocumentTooLargeException()
     }
+}
+
+/** The name the document goes by, such as "tactics.pgn"; null if the provider does not say. */
+fun documentName(context: Context, uri: Uri): String? = try {
+    context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+        if (cursor.moveToFirst()) cursor.getString(0) else null
+    }
+} catch (_: SecurityException) {
+    null
+} catch (_: IllegalArgumentException) {
+    null
 }

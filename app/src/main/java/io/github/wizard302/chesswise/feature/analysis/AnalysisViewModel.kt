@@ -10,6 +10,8 @@ import io.github.wizard302.chesswise.core.analysis.ReviewRunner
 import io.github.wizard302.chesswise.core.analysis.StoredEvals
 import io.github.wizard302.chesswise.core.analysis.reviewGame
 import io.github.wizard302.chesswise.core.analysis.winPercent
+import io.github.wizard302.chesswise.core.puzzles.Puzzle
+import io.github.wizard302.chesswise.data.puzzles.MistakePuzzle
 import io.github.wizard302.chesswise.core.chess.CommentCommands
 import io.github.wizard302.chesswise.core.chess.Game
 import io.github.wizard302.chesswise.core.chess.GameNode
@@ -806,6 +808,30 @@ class AnalysisViewModel(
         val now = practice ?: return
         practice = if (now.index + 1 < now.total) puzzle(now.index + 1, now.solved) else now.copy(finished = true)
         publish()
+    }
+
+    /** The mistakes being retried, as puzzles to keep: find the engine's move instead of the game's. */
+    fun practicePuzzles(): List<MistakePuzzle> {
+        fun player(tag: String) = game.tags[tag]?.takeIf { it.isNotBlank() && it != "?" }
+        val white = player("White")
+        val black = player("Black")
+        val players = if (white != null || black != null) "${white ?: "?"} – ${black ?: "?"}" else null
+        return practiceItems.mapNotNull { item ->
+            val best = item.bestMove ?: return@mapNotNull null
+            val before = item.node.parent ?: return@mapNotNull null
+            // The opponent's move that led there is replayed first, when there is one.
+            val earlier = before.parent
+            val number = before.position.fullmoveNumber.toString() + if (item.mover == Side.WHITE) "." else "…"
+            val puzzle = Puzzle(
+                id = "",
+                start = earlier?.position ?: before.position,
+                setupMove = if (earlier != null) before.move else null,
+                solution = listOf(best),
+                gameMove = item.node.move,
+                bestWinPercent = item.winBefore,
+            )
+            MistakePuzzle(puzzle, listOfNotNull(players, "$number ${item.node.san}").joinToString(" · "))
+        }
     }
 
     fun exitPractice() {

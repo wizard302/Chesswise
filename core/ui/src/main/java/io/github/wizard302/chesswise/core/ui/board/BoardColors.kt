@@ -15,6 +15,8 @@ data class BoardColors(
     val selected: Color,
     val check: Color,
     val legalMove: Color,
+    /** Squares pointed out, such as the piece a hint names. */
+    val marked: Color,
 ) {
     companion object {
         val Green = BoardColors(
@@ -24,6 +26,7 @@ data class BoardColors(
             selected = Color(0xB3F4E85A),
             check = Color(0xFFE5483C),
             legalMove = Color(0x38000000),
+            marked = Color(0x8C3D8FE0),
         )
     }
 }

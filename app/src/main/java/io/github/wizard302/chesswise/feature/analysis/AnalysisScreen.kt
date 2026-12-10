@@ -65,6 +65,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -79,6 +80,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.wizard302.chesswise.R
+import io.github.wizard302.chesswise.data.puzzles.MistakePuzzle
 import io.github.wizard302.chesswise.audio.SoundPlayer
 import io.github.wizard302.chesswise.core.analysis.MoveClass
 import io.github.wizard302.chesswise.core.chess.CommentCommands
@@ -123,6 +125,7 @@ fun AnalysisScreen(
     onEditPosition: (fen: String) -> Unit,
     onPlay: (GameSetup) -> Unit,
     reviewOnOpen: Boolean = false,
+    onSaveMistakes: suspend (List<MistakePuzzle>) -> Int = { 0 },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val settings = LocalAppSettings.current
@@ -162,6 +165,8 @@ fun AnalysisScreen(
     val deleted = stringResource(R.string.analysis_deleted)
     val undo = stringResource(R.string.action_undo)
     val shareTitle = stringResource(R.string.analysis_share_pgn)
+    val savedNone = stringResource(R.string.practice_saved_none)
+    val resources = LocalResources.current
 
     val saveLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(PGN_MIME)) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
@@ -342,6 +347,20 @@ fun AnalysisScreen(
                         ControlButton(
                             UiR.drawable.ic_chevron_right, stringResource(R.string.practice_next), viewModel::nextPractice,
                             Modifier.weight(1f), enabled = answered,
+                        )
+                    }
+                    if (practice.total > 0) {
+                        ControlButton(
+                            UiR.drawable.ic_extension, stringResource(R.string.practice_save),
+                            {
+                                scope.launch {
+                                    val added = onSaveMistakes(viewModel.practicePuzzles())
+                                    snackbar.showSnackbar(
+                                        if (added > 0) resources.getQuantityString(R.plurals.practice_saved, added, added) else savedNone,
+                                    )
+                                }
+                            },
+                            Modifier.weight(1f),
                         )
                     }
                     ControlButton(

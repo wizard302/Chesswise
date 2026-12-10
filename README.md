@@ -3,9 +3,10 @@
 An offline chess app for Android: play, analyse and study in one place. Free and open source,
 no ads, no accounts, no tracking.
 
-> **Status:** early development. You can play against Stockfish or CuckooChess at a chosen strength or
-> against a friend on the same device, and set up positions. Analysis, puzzles and openings
-> are still to come.
+> **Status:** early development. You can play against Stockfish, CuckooChess or the human-like
+> Maia at a chosen strength or against a friend on the same device, set up positions, analyse
+> and review games, and solve 100 000 rated puzzles from the Lichess database. Openings and
+> the game library are still to come.
 
 ## Goals
 
@@ -38,12 +39,16 @@ Stockfish is a git submodule, so clone with `--recurse-submodules` or run
 | `:app` | Entry point, navigation, screens |
 | `:core:chess` | Chess rules and notation in pure Kotlin, no Android dependencies |
 | `:core:engine` | UCI engine client in pure Kotlin |
+| `:core:analysis` | Game review: move classes, accuracy, explanations |
+| `:core:puzzles` | Puzzle library, solving rules, Glicko-2 rating, streaks and timed runs, puzzle import |
 | `:core:ui` | Theme, the chess board and other shared composables |
 | `:engines:stockfish` | Builds Stockfish for Android and launches it |
 | `:engines:cuckoo` | CuckooChess, a Java engine for the weaker levels |
+| `:engines:maia` | Maia-3 neural network, run by our own C++ code |
 
 Reference data for the chess core's tests is generated with
 [python-chess](https://github.com/niklasf/python-chess) by `tools/chess-fixtures/generate.py`.
+The bundled puzzles are chosen from the Lichess puzzle database by `tools/puzzles/build.py`.
 
 ## License
 

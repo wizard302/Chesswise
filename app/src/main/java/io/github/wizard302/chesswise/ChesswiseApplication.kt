@@ -8,6 +8,9 @@ import android.os.storage.StorageManager
 import androidx.core.net.toUri
 import io.github.wizard302.chesswise.core.chess.Openings
 import io.github.wizard302.chesswise.core.engine.UciEngine
+import io.github.wizard302.chesswise.core.puzzles.PuzzleLibrary
+import io.github.wizard302.chesswise.data.ChesswiseDatabase
+import io.github.wizard302.chesswise.data.puzzles.PuzzleRepository
 import io.github.wizard302.chesswise.data.SavedAnalysisStore
 import io.github.wizard302.chesswise.data.SavedGameStore
 import io.github.wizard302.chesswise.data.downloads.Asset
@@ -82,6 +85,23 @@ class AppContainer(context: Context) {
         }
     }
 
+    val database: ChesswiseDatabase by lazy { ChesswiseDatabase.open(appContext) }
+
+    val puzzles: PuzzleRepository by lazy { PuzzleRepository(database) }
+
+    /** The bundled puzzles, read from the app's assets the first time they are needed (about 10 MB in memory). */
+    val puzzleLibrary: Deferred<PuzzleLibrary> by lazy {
+        scope.async(Dispatchers.IO) {
+            try {
+                appContext.assets.open(PUZZLES_ASSET).use(PuzzleLibrary::read)
+            } catch (_: IOException) {
+                PuzzleLibrary.EMPTY
+            } catch (_: IllegalArgumentException) {
+                PuzzleLibrary.EMPTY
+            }
+        }
+    }
+
     /** A game or position handed to the app by another one, waiting to be opened. */
     val incoming = MutableStateFlow<Incoming?>(null)
 
@@ -90,6 +110,9 @@ class AppContainer(context: Context) {
 
     /** Opens a document chosen by the user or shared with the app, for reading as text. */
     fun openDocument(uri: String): Reader? = openDocumentReader(appContext, uri.toUri())
+
+    /** The name of a document chosen by the user, if its provider gives one. */
+    fun documentName(uri: String): String? = io.github.wizard302.chesswise.data.documentName(appContext, uri.toUri())
 
     /** Opens a file chosen by the user as raw bytes; null if it cannot be read. */
     fun openStream(uri: String): InputStream? = try {
@@ -138,6 +161,7 @@ sealed interface Incoming {
 }
 
 private const val OPENINGS_ASSET = "openings.tsv"
+private const val PUZZLES_ASSET = "puzzles.tsv"
 
 class ChesswiseApplication : Application() {
     lateinit var container: AppContainer

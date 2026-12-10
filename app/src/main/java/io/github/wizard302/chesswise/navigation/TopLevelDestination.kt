@@ -39,6 +39,14 @@ data class EditorRoute(val fen: String? = null)
 @Serializable
 data class AnalysisBoardRoute(val review: Boolean = false)
 
+/** Solving puzzles in a [io.github.wizard302.chesswise.feature.puzzles.PuzzleMode], by its name. */
+@Serializable
+data class PuzzleRoute(val mode: String, val theme: String? = null, val setId: Long = 0)
+
+@Serializable data object PuzzleThemesRoute
+
+@Serializable data object PuzzleSetsRoute
+
 @Serializable data object SettingsRoute
 
 /** Downloadable networks for the engines. */

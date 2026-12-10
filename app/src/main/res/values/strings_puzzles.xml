@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Puzzles section -->
+    <string name="puzzles_rating">Puzzle rating</string>
+    <string name="puzzles_rating_provisional">%1$d?</string>
+    <string name="puzzles_rating_provisional_hint">The question mark goes away after a few more puzzles.</string>
+    <string name="puzzles_solve">Solve puzzles</string>
+    <string name="puzzles_difficulty">Difficulty: %1$s</string>
+    <string name="puzzle_difficulty_easiest">easiest</string>
+    <string name="puzzle_difficulty_easier">easier</string>
+    <string name="puzzle_difficulty_normal">normal</string>
+    <string name="puzzle_difficulty_harder">harder</string>
+    <string name="puzzle_difficulty_hardest">hardest</string>
+    <string name="puzzles_themes">Themes</string>
+    <string name="puzzles_themes_description">Forks, pins, mates in two, endgames and more</string>
+    <string name="puzzles_repeat">Puzzles to repeat</string>
+    <plurals name="puzzles_repeat_count">
+        <item quantity="one">%1$d puzzle you failed</item>
+        <item quantity="other">%1$d puzzles you failed</item>
+    </plurals>
+    <string name="puzzles_repeat_none">Puzzles you fail come back here</string>
+    <string name="puzzles_streak">Streak</string>
+    <string name="puzzles_streak_description">Ever harder puzzles until the first mistake</string>
+    <string name="puzzles_storm">Against the clock</string>
+    <string name="puzzles_storm_description">Three minutes; a mistake costs ten seconds</string>
+    <string name="puzzles_best">Best: %1$d</string>
+    <string name="puzzles_mistakes">Mistakes from your games</string>
+    <string name="puzzles_mistakes_none">Save the mistakes from a game review to solve them again</string>
+    <plurals name="puzzles_solved_of">
+        <item quantity="one">%2$d of %1$d puzzle solved</item>
+        <item quantity="other">%2$d of %1$d puzzles solved</item>
+    </plurals>
+    <string name="puzzles_sets">Your puzzle sets</string>
+    <string name="puzzles_sets_description">Puzzles from your own PGN or CSV files</string>
+    <plurals name="puzzles_sets_count">
+        <item quantity="one">%1$d set</item>
+        <item quantity="other">%1$d sets</item>
+    </plurals>
+
+    <!-- Solving -->
+    <string name="puzzle_find_white">Find the best move for White</string>
+    <string name="puzzle_find_black">Find the best move for Black</string>
+    <string name="puzzle_move_of">Move %1$d of %2$d</string>
+    <string name="puzzle_of_set">Puzzle %1$d of %2$d</string>
+    <string name="puzzle_right">Right! Keep going</string>
+    <string name="puzzle_wrong">That is not the move. Try another one</string>
+    <string name="puzzle_checking">Checking the move…</string>
+    <string name="puzzle_solved">Solved!</string>
+    <string name="puzzle_solved_not_clean">Solved, though not on the first try</string>
+    <string name="puzzle_shown">The solution</string>
+    <string name="puzzle_rating_after">Your rating: %1$s (%2$s)</string>
+    <string name="puzzle_info">Puzzle rated %1$d</string>
+    <string name="puzzle_empty_rated">No more puzzles here for now.</string>
+    <string name="puzzle_empty_repeat">Nothing left to repeat. Well done!</string>
+    <string name="puzzle_empty_set">You have been through the whole set.</string>
+    <string name="puzzle_loading">Loading the puzzles…</string>
+    <string name="puzzle_action_solution">Solution</string>
+    <string name="puzzle_action_next">Next</string>
+    <string name="puzzle_action_retry">Again</string>
+    <string name="puzzle_action_analyse">Analyse</string>
+    <string name="puzzle_action_skip">Skip</string>
+    <string name="puzzle_streak_score">Streak: %1$d</string>
+    <string name="puzzle_streak_over">The streak ends at %1$d</string>
+    <string name="puzzle_storm_waiting">The clock starts with your first move</string>
+    <string name="puzzle_storm_solved">Solved: %1$d</string>
+    <string name="puzzle_storm_combo">Combo %1$d</string>
+    <string name="puzzle_storm_over">Time is up. Solved: %1$d</string>
+    <string name="puzzle_storm_details">Mistakes: %1$d · best combo: %2$d</string>
+    <string name="puzzle_run_record">A new record!</string>
+    <string name="puzzle_run_best">Your best: %1$d</string>
+    <string name="puzzle_run_again">Start again</string>
+    <string name="puzzle_hint_piece">Hint: move the marked piece</string>
+
+    <!-- Themes -->
+    <string name="puzzle_group_motifs">Motifs</string>
+    <string name="puzzle_group_mates">Mates</string>
+    <string name="puzzle_group_mate_patterns">Mating patterns</string>
+    <string name="puzzle_group_special_moves">Special moves</string>
+    <string name="puzzle_group_phases">Phase of the game</string>
+    <string name="puzzle_group_goals">Goal</string>
+    <string name="puzzle_group_length">Length</string>
+    <string name="puzzle_group_origin">Origin</string>
+
+    <!-- Sets -->
+    <string name="puzzle_sets_import">Import from a file</string>
+    <string name="puzzle_sets_formats">PGN: the side to move solves, and the main line is the solution. CSV: in the form of the Lichess puzzle database. Up to 20 000 puzzles a file.</string>
+    <string name="puzzle_sets_empty">No sets yet.</string>
+    <string name="puzzle_sets_delete">Delete the set</string>
+    <string name="puzzle_sets_delete_confirm">Delete “%1$s” and the progress in it?</string>
+    <string name="puzzle_sets_importing">Reading the file…</string>
+    <plurals name="puzzle_sets_imported">
+        <item quantity="one">“%2$s”: %1$d puzzle added.</item>
+        <item quantity="other">“%2$s”: %1$d puzzles added.</item>
+    </plurals>
+    <plurals name="puzzle_sets_skipped">
+        <item quantity="one">%1$d entry could not be read.</item>
+        <item quantity="other">%1$d entries could not be read.</item>
+    </plurals>
+    <string name="puzzle_sets_truncated">Only the first 20 000 puzzles were taken.</string>
+    <string name="puzzle_sets_import_empty">No puzzles found in the file.</string>
+    <string name="puzzle_sets_import_unreadable">The file cannot be read.</string>
+    <string name="puzzle_sets_import_too_large">The file is too large.</string>
+    <string name="puzzle_mistakes_set_name">Mistakes from my games</string>
+
+    <!-- Saving mistakes from a review -->
+    <string name="practice_save">Save to puzzles</string>
+    <plurals name="practice_saved">
+        <item quantity="one">%1$d mistake added to your puzzles.</item>
+        <item quantity="other">%1$d mistakes added to your puzzles.</item>
+    </plurals>
+    <string name="practice_saved_none">These mistakes are in your puzzles already.</string>
+
+    <!-- Lichess puzzle themes -->
+    <string name="theme_advanced_pawn">Advanced pawn</string>
+    <string name="theme_advantage">Advantage</string>
+    <string name="theme_anastasia_mate">Anastasia\'s mate</string>
+    <string name="theme_arabian_mate">Arabian mate</string>
+    <string name="theme_attacking_f2f7">Attacking f2 or f7</string>
+    <string name="theme_attraction">Attraction</string>
+    <string name="theme_back_rank_mate">Back-rank mate</string>
+    <string name="theme_balestra_mate">Balestra mate</string>
+    <string name="theme_bishop_endgame">Bishop endgame</string>
+    <string name="theme_blind_swine_mate">Blind swine mate</string>
+    <string name="theme_boden_mate">Boden\'s mate</string>
+    <string name="theme_capturing_defender">Removing the defender</string>
+    <string name="theme_castling">Castling</string>
+    <string name="theme_clearance">Clearance</string>
+    <string name="theme_collinear_move">Move along the line</string>
+    <string name="theme_corner_mate">Corner mate</string>
+    <string name="theme_crushing">Decisive advantage</string>
+    <string name="theme_defensive_move">Defensive move</string>
+    <string name="theme_deflection">Deflection</string>
+    <string name="theme_discovered_attack">Discovered attack</string>
+    <string name="theme_discovered_check">Discovered check</string>
+    <string name="theme_double_bishop_mate">Two-bishop mate</string>
+    <string name="theme_double_check">Double check</string>
+    <string name="theme_dovetail_mate">Dovetail mate</string>
+    <string name="theme_en_passant">En passant</string>
+    <string name="theme_endgame">Endgame</string>
+    <string name="theme_epaulette_mate">Epaulette mate</string>
+    <string name="theme_equality">Equalising</string>
+    <string name="theme_exposed_king">Exposed king</string>
+    <string name="theme_fork">Fork</string>
+    <string name="theme_hanging_piece">Hanging piece</string>
+    <string name="theme_hook_mate">Hook mate</string>
+    <string name="theme_interference">Interference</string>
+    <string name="theme_intermezzo">In-between move</string>
+    <string name="theme_kill_box_mate">Kill box mate</string>
+    <string name="theme_kingside_attack">Kingside attack</string>
+    <string name="theme_knight_endgame">Knight endgame</string>
+    <string name="theme_long">Three moves</string>
+    <string name="theme_master">From master games</string>
+    <string name="theme_master_vs_master">Master against master</string>
+    <string name="theme_mate">Mate</string>
+    <string name="theme_mate_in_1">Mate in 1</string>
+    <string name="theme_mate_in_2">Mate in 2</string>
+    <string name="theme_mate_in_3">Mate in 3</string>
+    <string name="theme_mate_in_4">Mate in 4</string>
+    <string name="theme_middlegame">Middlegame</string>
+    <string name="theme_morphys_mate">Morphy\'s mate</string>
+    <string name="theme_one_move">One move</string>
+    <string name="theme_opening">Opening</string>
+    <string name="theme_opera_mate">Opera mate</string>
+    <string name="theme_pawn_endgame">Pawn endgame</string>
+    <string name="theme_pillsburys_mate">Pillsbury\'s mate</string>
+    <string name="theme_pin">Pin</string>
+    <string name="theme_promotion">Promotion</string>
+    <string name="theme_queen_endgame">Queen endgame</string>
+    <string name="theme_queen_rook_endgame">Queen and rook endgame</string>
+    <string name="theme_queenside_attack">Queenside attack</string>
+    <string name="theme_quiet_move">Quiet move</string>
+    <string name="theme_rook_endgame">Rook endgame</string>
+    <string name="theme_sacrifice">Sacrifice</string>
+    <string name="theme_short">Two moves</string>
+    <string name="theme_skewer">Skewer</string>
+    <string name="theme_smothered_mate">Smothered mate</string>
+    <string name="theme_super_gm">From top grandmaster games</string>
+    <string name="theme_swallowstail_mate">Swallow\'s tail mate</string>
+    <string name="theme_trapped_piece">Trapped piece</string>
+    <string name="theme_triangle_mate">Triangle mate</string>
+    <string name="theme_under_promotion">Underpromotion</string>
+    <string name="theme_very_long">Four moves</string>
+    <string name="theme_vukovic_mate">Vuković mate</string>
+    <string name="theme_x_ray_attack">X-ray attack</string>
+    <string name="theme_zugzwang">Zugzwang</string>
+</resources>

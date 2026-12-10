@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Puzzles section -->
+    <string name="puzzles_rating">Рейтинг в задачах</string>
+    <string name="puzzles_rating_provisional">%1$d?</string>
+    <string name="puzzles_rating_provisional_hint">Вопросительный знак исчезнет ещё через несколько задач.</string>
+    <string name="puzzles_solve">Решать задачи</string>
+    <string name="puzzles_difficulty">Сложность: %1$s</string>
+    <string name="puzzle_difficulty_easiest">самые лёгкие</string>
+    <string name="puzzle_difficulty_easier">полегче</string>
+    <string name="puzzle_difficulty_normal">обычная</string>
+    <string name="puzzle_difficulty_harder">потруднее</string>
+    <string name="puzzle_difficulty_hardest">самые трудные</string>
+    <string name="puzzles_themes">Темы</string>
+    <string name="puzzles_themes_description">Вилки, связки, мат в два хода, эндшпили и другое</string>
+    <string name="puzzles_repeat">Повторить нерешённые</string>
+    <plurals name="puzzles_repeat_count">
+        <item quantity="one">%1$d задача, в которой вы ошиблись</item>
+        <item quantity="few">%1$d задачи, в которых вы ошиблись</item>
+        <item quantity="many">%1$d задач, в которых вы ошиблись</item>
+        <item quantity="other">%1$d задачи, в которых вы ошиблись</item>
+    </plurals>
+    <string name="puzzles_repeat_none">Сюда попадают задачи, в которых вы ошиблись</string>
+    <string name="puzzles_streak">Серия</string>
+    <string name="puzzles_streak_description">Задачи всё сложнее — до первой ошибки</string>
+    <string name="puzzles_storm">На время</string>
+    <string name="puzzles_storm_description">Три минуты, за ошибку минус десять секунд</string>
+    <string name="puzzles_best">Рекорд: %1$d</string>
+    <string name="puzzles_mistakes">Ошибки из ваших партий</string>
+    <string name="puzzles_mistakes_none">Сохраните ошибки из разбора партии, чтобы решить их снова</string>
+    <plurals name="puzzles_solved_of">
+        <item quantity="one">Решено %2$d из %1$d</item>
+        <item quantity="few">Решено %2$d из %1$d</item>
+        <item quantity="many">Решено %2$d из %1$d</item>
+        <item quantity="other">Решено %2$d из %1$d</item>
+    </plurals>
+    <string name="puzzles_sets">Свои наборы</string>
+    <string name="puzzles_sets_description">Задачи из ваших файлов PGN и CSV</string>
+    <plurals name="puzzles_sets_count">
+        <item quantity="one">%1$d набор</item>
+        <item quantity="few">%1$d набора</item>
+        <item quantity="many">%1$d наборов</item>
+        <item quantity="other">%1$d набора</item>
+    </plurals>
+
+    <!-- Solving -->
+    <string name="puzzle_find_white">Найдите лучший ход за белых</string>
+    <string name="puzzle_find_black">Найдите лучший ход за чёрных</string>
+    <string name="puzzle_move_of">Ход %1$d из %2$d</string>
+    <string name="puzzle_of_set">Задача %1$d из %2$d</string>
+    <string name="puzzle_right">Верно! Продолжайте</string>
+    <string name="puzzle_wrong">Не тот ход. Попробуйте другой</string>
+    <string name="puzzle_checking">Проверяю ход…</string>
+    <string name="puzzle_solved">Решено!</string>
+    <string name="puzzle_solved_not_clean">Решено, но не с первой попытки</string>
+    <string name="puzzle_shown">Решение</string>
+    <string name="puzzle_rating_after">Ваш рейтинг: %1$s (%2$s)</string>
+    <string name="puzzle_info">Рейтинг задачи %1$d</string>
+    <string name="puzzle_empty_rated">Задачи здесь пока закончились.</string>
+    <string name="puzzle_empty_repeat">Повторять больше нечего. Отлично!</string>
+    <string name="puzzle_empty_set">Вы прошли весь набор.</string>
+    <string name="puzzle_loading">Загружаю задачи…</string>
+    <string name="puzzle_action_solution">Решение</string>
+    <string name="puzzle_action_next">Следующая</string>
+    <string name="puzzle_action_retry">Ещё раз</string>
+    <string name="puzzle_action_analyse">Анализ</string>
+    <string name="puzzle_action_skip">Пропустить</string>
+    <string name="puzzle_streak_score">Серия: %1$d</string>
+    <string name="puzzle_streak_over">Серия окончена: %1$d</string>
+    <string name="puzzle_storm_waiting">Часы пойдут после вашего первого хода</string>
+    <string name="puzzle_storm_solved">Решено: %1$d</string>
+    <string name="puzzle_storm_combo">Комбо %1$d</string>
+    <string name="puzzle_storm_over">Время вышло. Решено: %1$d</string>
+    <string name="puzzle_storm_details">Ошибок: %1$d · лучшее комбо: %2$d</string>
+    <string name="puzzle_run_record">Новый рекорд!</string>
+    <string name="puzzle_run_best">Ваш рекорд: %1$d</string>
+    <string name="puzzle_run_again">Начать заново</string>
+    <string name="puzzle_hint_piece">Подсказка: ходит отмеченная фигура</string>
+
+    <!-- Themes -->
+    <string name="puzzle_group_motifs">Тактические приёмы</string>
+    <string name="puzzle_group_mates">Мат</string>
+    <string name="puzzle_group_mate_patterns">Матовые узоры</string>
+    <string name="puzzle_group_special_moves">Особые ходы</string>
+    <string name="puzzle_group_phases">Стадия партии</string>
+    <string name="puzzle_group_goals">Цель</string>
+    <string name="puzzle_group_length">Длина</string>
+    <string name="puzzle_group_origin">Откуда задача</string>
+
+    <!-- Sets -->
+    <string name="puzzle_sets_import">Загрузить из файла</string>
+    <string name="puzzle_sets_formats">PGN: решает сторона, чей ход, а главная линия — решение. CSV: в формате базы задач Lichess. До 20 000 задач в одном файле.</string>
+    <string name="puzzle_sets_empty">Наборов пока нет.</string>
+    <string name="puzzle_sets_delete">Удалить набор</string>
+    <string name="puzzle_sets_delete_confirm">Удалить «%1$s» вместе с прогрессом?</string>
+    <string name="puzzle_sets_importing">Читаю файл…</string>
+    <plurals name="puzzle_sets_imported">
+        <item quantity="one">«%2$s»: добавлена %1$d задача.</item>
+        <item quantity="few">«%2$s»: добавлено %1$d задачи.</item>
+        <item quantity="many">«%2$s»: добавлено %1$d задач.</item>
+        <item quantity="other">«%2$s»: добавлено %1$d задачи.</item>
+    </plurals>
+    <plurals name="puzzle_sets_skipped">
+        <item quantity="one">%1$d запись не удалось прочитать.</item>
+        <item quantity="few">%1$d записи не удалось прочитать.</item>
+        <item quantity="many">%1$d записей не удалось прочитать.</item>
+        <item quantity="other">%1$d записи не удалось прочитать.</item>
+    </plurals>
+    <string name="puzzle_sets_truncated">Взяты только первые 20 000 задач.</string>
+    <string name="puzzle_sets_import_empty">В файле не нашлось задач.</string>
+    <string name="puzzle_sets_import_unreadable">Файл не удаётся прочитать.</string>
+    <string name="puzzle_sets_import_too_large">Файл слишком большой.</string>
+    <string name="puzzle_mistakes_set_name">Ошибки из моих партий</string>
+
+    <!-- Saving mistakes from a review -->
+    <string name="practice_save">Сохранить в задачи</string>
+    <plurals name="practice_saved">
+        <item quantity="one">%1$d ошибка добавлена в задачи.</item>
+        <item quantity="few">%1$d ошибки добавлены в задачи.</item>
+        <item quantity="many">%1$d ошибок добавлено в задачи.</item>
+        <item quantity="other">%1$d ошибки добавлены в задачи.</item>
+    </plurals>
+    <string name="practice_saved_none">Эти ошибки уже есть в задачах.</string>
+
+    <!-- Lichess puzzle themes -->
+    <string name="theme_advanced_pawn">Продвинутая пешка</string>
+    <string name="theme_advantage">Перевес</string>
+    <string name="theme_anastasia_mate">Мат Анастасии</string>
+    <string name="theme_arabian_mate">Арабский мат</string>
+    <string name="theme_attacking_f2f7">Атака на f2 или f7</string>
+    <string name="theme_attraction">Завлечение</string>
+    <string name="theme_back_rank_mate">Мат на последней горизонтали</string>
+    <string name="theme_balestra_mate">Мат «балестра»</string>
+    <string name="theme_bishop_endgame">Слоновый эндшпиль</string>
+    <string name="theme_blind_swine_mate">Мат «слепые свиньи»</string>
+    <string name="theme_boden_mate">Мат Бодена</string>
+    <string name="theme_capturing_defender">Уничтожение защитника</string>
+    <string name="theme_castling">Рокировка</string>
+    <string name="theme_clearance">Освобождение поля или линии</string>
+    <string name="theme_collinear_move">Ход вдоль линии</string>
+    <string name="theme_corner_mate">Мат в углу</string>
+    <string name="theme_crushing">Решающий перевес</string>
+    <string name="theme_defensive_move">Защитный ход</string>
+    <string name="theme_deflection">Отвлечение</string>
+    <string name="theme_discovered_attack">Вскрытое нападение</string>
+    <string name="theme_discovered_check">Вскрытый шах</string>
+    <string name="theme_double_bishop_mate">Мат двумя слонами</string>
+    <string name="theme_double_check">Двойной шах</string>
+    <string name="theme_dovetail_mate">Мат «голубиный хвост»</string>
+    <string name="theme_en_passant">Взятие на проходе</string>
+    <string name="theme_endgame">Эндшпиль</string>
+    <string name="theme_epaulette_mate">Эполетный мат</string>
+    <string name="theme_equality">Уравнение</string>
+    <string name="theme_exposed_king">Открытый король</string>
+    <string name="theme_fork">Вилка</string>
+    <string name="theme_hanging_piece">Незащищённая фигура</string>
+    <string name="theme_hook_mate">Мат «крючок»</string>
+    <string name="theme_interference">Перекрытие</string>
+    <string name="theme_intermezzo">Промежуточный ход</string>
+    <string name="theme_kill_box_mate">Мат «коробка»</string>
+    <string name="theme_kingside_attack">Атака на королевском фланге</string>
+    <string name="theme_knight_endgame">Коневой эндшпиль</string>
+    <string name="theme_long">Три хода</string>
+    <string name="theme_master">Из партий мастеров</string>
+    <string name="theme_master_vs_master">Мастер против мастера</string>
+    <string name="theme_mate">Мат</string>
+    <string name="theme_mate_in_1">Мат в 1 ход</string>
+    <string name="theme_mate_in_2">Мат в 2 хода</string>
+    <string name="theme_mate_in_3">Мат в 3 хода</string>
+    <string name="theme_mate_in_4">Мат в 4 хода</string>
+    <string name="theme_middlegame">Миттельшпиль</string>
+    <string name="theme_morphys_mate">Мат Морфи</string>
+    <string name="theme_one_move">Один ход</string>
+    <string name="theme_opening">Дебют</string>
+    <string name="theme_opera_mate">Оперный мат</string>
+    <string name="theme_pawn_endgame">Пешечный эндшпиль</string>
+    <string name="theme_pillsburys_mate">Мат Пильсбери</string>
+    <string name="theme_pin">Связка</string>
+    <string name="theme_promotion">Превращение</string>
+    <string name="theme_queen_endgame">Ферзевый эндшпиль</string>
+    <string name="theme_queen_rook_endgame">Эндшпиль ферзя и ладьи</string>
+    <string name="theme_queenside_attack">Атака на ферзевом фланге</string>
+    <string name="theme_quiet_move">Тихий ход</string>
+    <string name="theme_rook_endgame">Ладейный эндшпиль</string>
+    <string name="theme_sacrifice">Жертва</string>
+    <string name="theme_short">Два хода</string>
+    <string name="theme_skewer">Линейный удар</string>
+    <string name="theme_smothered_mate">Спёртый мат</string>
+    <string name="theme_super_gm">Из партий супергроссмейстеров</string>
+    <string name="theme_swallowstail_mate">Мат «ласточкин хвост»</string>
+    <string name="theme_trapped_piece">Пойманная фигура</string>
+    <string name="theme_triangle_mate">Мат «треугольник»</string>
+    <string name="theme_under_promotion">Слабое превращение</string>
+    <string name="theme_very_long">Четыре хода</string>
+    <string name="theme_vukovic_mate">Мат Вуковича</string>
+    <string name="theme_x_ray_attack">Рентген</string>
+    <string name="theme_zugzwang">Цугцванг</string>
+</resources>

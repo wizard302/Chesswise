@@ -74,6 +74,7 @@ private class BoardMemory(var position: Position) {
  * @param upsideDownSide pieces of this side are drawn rotated by 180°, for two players facing
  *   each other across one device.
  * @param badge a mark in the corner of a square, such as the verdict on the last move.
+ * @param markedSquares squares pointed out, such as the piece a hint names.
  */
 @Composable
 fun ChessBoard(
@@ -90,6 +91,7 @@ fun ChessBoard(
     showCoordinates: Boolean = true,
     showLegalMoves: Boolean = true,
     badge: BoardBadge? = null,
+    markedSquares: Set<Square> = emptySet(),
 ) {
     val painters = rememberPiecePainters()
     val textMeasurer = rememberTextMeasurer(cacheSize = 16)
@@ -214,6 +216,7 @@ fun ChessBoard(
             drawRect(colors.lastMove, geometry.topLeft(lastMove.from.index), squareSize)
             drawRect(colors.lastMove, geometry.topLeft(lastMove.to.index), squareSize)
         }
+        for (marked in markedSquares) drawRect(colors.marked, geometry.topLeft(marked.index), squareSize)
         if (origin >= 0) drawRect(colors.selected, geometry.topLeft(origin), squareSize)
         if (position.isCheck) {
             val center = geometry.center(position.kingSquare(position.sideToMove).index)
