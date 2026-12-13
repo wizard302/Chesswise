@@ -280,4 +280,6 @@
     <string name="analysis_maia_label">Maia %1$d</string>
     <string name="analysis_maia_missing">Скачайте сеть Maia, чтобы видеть ходы, которые выбрал бы человек.</string>
     <string name="analysis_engine_settings">Настройки движка</string>
+    <string name="analysis_tab_moves">Ходы</string>
+    <string name="analysis_tab_engine">Движок</string>
 </resources>

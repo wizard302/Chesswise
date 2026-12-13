@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -39,6 +41,8 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SecondaryTabRow
+import androidx.compose.material3.Tab
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -71,7 +75,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -116,6 +123,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private enum class Sheet { MOVE, LINES, PLAY_COMPUTER, PLAY_FRIEND, COUNTS }
+
+/** What the panel under the board shows. */
+private enum class PanelTab { MOVES, ENGINE, OPENINGS }
 
 /** The order the assessment glyphs are offered in, by NAG. */
 private val GLYPH_ORDER = listOf(3, 1, 5, 6, 2, 4)
@@ -162,7 +172,7 @@ fun AnalysisScreen(
 
     var menuOpen by remember { mutableStateOf(false) }
     var sheet by rememberSaveable { mutableStateOf<Sheet?>(null) }
-    var showOpenings by rememberSaveable { mutableStateOf(false) }
+    var tab by rememberSaveable { mutableStateOf(PanelTab.MOVES) }
     var editingComment by rememberSaveable { mutableStateOf<String?>(null) }
 
     val pgnCopied = stringResource(R.string.analysis_pgn_copied)
@@ -208,7 +218,24 @@ fun AnalysisScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.nav_analysis)) },
+                title = {
+                    // The opening, once there is one, in place of the screen's name: a line less below the board.
+                    val opening = state.opening
+                    if (opening == null) {
+                        Text(stringResource(R.string.nav_analysis))
+                    } else {
+                        val muted = MaterialTheme.colorScheme.onSurfaceVariant
+                        Text(
+                            buildAnnotatedString {
+                                withStyle(SpanStyle(color = muted)) { append(opening.eco + " · ") }
+                                append(opening.name)
+                            },
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                },
                 navigationIcon = {
                     IconButton(onClick = onClose) {
                         Icon(painterResource(UiR.drawable.ic_arrow_back), stringResource(R.string.action_back))
@@ -295,13 +322,11 @@ fun AnalysisScreen(
             when {
                 practice != null -> PracticePanel(practice)
                 progress != null -> ReviewProgressPanel(progress.first, progress.second, viewModel::cancelReview)
-                else -> EnginePanel(
+                else -> EngineSummary(
                     state = state,
                     onToggle = { onSettingsChange(settings.copy(analysisEngine = !settings.analysisEngine)) },
-                    onLineCount = { sheet = Sheet.LINES },
-                    onGoDeeper = viewModel::continueAnalysis,
-                    onPlayLine = viewModel::playLine,
-                    onPlayHuman = viewModel::playHumanMove,
+                    onSettings = { sheet = Sheet.LINES },
+                    onPlayLine = { viewModel.playLine(0) },
                 )
             }
             val arrows = remember(state.lines) { engineArrows(state.lines.map { it.move }) }
@@ -380,27 +405,6 @@ fun AnalysisScreen(
             if (reviewed != null) {
                 ExplanationCard(reviewed, state.opening?.name, viewModel::playBestInstead)
             }
-            Row(
-                Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    state.opening?.let { "${it.eco} · ${it.name}" }.orEmpty(),
-                    modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (openingStats != null) {
-                    FilterChip(
-                        selected = showOpenings,
-                        onClick = { showOpenings = !showOpenings },
-                        label = { Text(stringResource(R.string.analysis_openings_panel)) },
-                        leadingIcon = { Icon(painterResource(UiR.drawable.ic_menu_book), contentDescription = null, Modifier.size(18.dp)) },
-                    )
-                }
-            }
             val review = state.review
             val header: (@Composable () -> Unit)? = when {
                 review != null -> {
@@ -420,7 +424,37 @@ fun AnalysisScreen(
                 }
                 else -> null
             }
-            if (showOpenings && openingStats != null) {
+            val tabs = if (openingStats != null) PanelTab.entries else listOf(PanelTab.MOVES, PanelTab.ENGINE)
+            val shown = tab.takeIf { it in tabs } ?: PanelTab.MOVES
+            SecondaryTabRow(selectedTabIndex = tabs.indexOf(shown), containerColor = Color.Transparent) {
+                tabs.forEach { candidate ->
+                    Tab(
+                        selected = candidate == shown,
+                        onClick = { tab = candidate },
+                        text = {
+                            Text(
+                                stringResource(
+                                    when (candidate) {
+                                        PanelTab.MOVES -> R.string.analysis_tab_moves
+                                        PanelTab.ENGINE -> R.string.analysis_tab_engine
+                                        PanelTab.OPENINGS -> R.string.analysis_openings_panel
+                                    },
+                                ),
+                                maxLines = 1,
+                            )
+                        },
+                    )
+                }
+            }
+            if (shown == PanelTab.ENGINE) {
+                EngineLines(
+                    state = state,
+                    onGoDeeper = viewModel::continueAnalysis,
+                    onPlayLine = viewModel::playLine,
+                    onPlayHuman = viewModel::playHumanMove,
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                )
+            } else if (shown == PanelTab.OPENINGS && openingStats != null) {
                 val position = state.position
                 val moves = remember(position, openingStats) {
                     openingStats[position].map { ExplorerMove(position.toSan(it.move), it) }
@@ -529,109 +563,148 @@ private fun clipboard(context: Context): ClipboardManager =
     context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
 
 /** The engine's switch, its evaluation and its best lines, above the board. */
+/**
+ * The engine above the board in one row: the evaluation and the best line, or what the engine
+ * is doing; its settings and its switch. Always the same height, so the board never moves.
+ */
 @Composable
-private fun EnginePanel(
+private fun EngineSummary(
     state: AnalysisUiState,
     onToggle: () -> Unit,
-    onLineCount: () -> Unit,
-    onGoDeeper: () -> Unit,
-    onPlayLine: (Int) -> Unit,
-    onPlayHuman: () -> Unit,
+    onSettings: () -> Unit,
+    onPlayLine: () -> Unit,
 ) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLow)) {
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(start = 12.dp, end = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            val outcome = state.outcome
-            val evaluation = state.evaluation
-            if (state.engineOn && outcome == null && evaluation != null) {
-                Text(
-                    formatScore(evaluation),
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-                        .padding(horizontal = 8.dp, vertical = 2.dp),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Spacer(Modifier.width(10.dp))
-            }
-            val status = when {
-                outcome != null -> stringResource(
-                    when (outcome.termination) {
-                        Termination.CHECKMATE -> R.string.analysis_outcome_checkmate
-                        Termination.STALEMATE -> R.string.analysis_outcome_stalemate
-                        else -> R.string.analysis_outcome_draw
-                    },
-                )
-                state.engineStatus == EngineStatus.OFF -> stringResource(R.string.analysis_engine_off)
-                state.engineStatus == EngineStatus.FAILED -> stringResource(R.string.analysis_engine_failed)
-                state.depth == null -> stringResource(R.string.analysis_engine_starting)
-                else -> listOfNotNull(
-                    state.engineName.ifEmpty { null },
-                    stringResource(R.string.analysis_depth, state.depth),
-                    state.nodesPerSecond?.takeIf { state.engineStatus == EngineStatus.RUNNING }?.let {
-                        stringResource(R.string.analysis_speed, "%,d".format(it / 1000))
-                    },
-                ).joinToString(" · ")
-            }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .heightIn(min = 48.dp)
+            .padding(start = 12.dp, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val outcome = state.outcome
+        val evaluation = state.evaluation
+        val best = state.lines.firstOrNull()?.takeIf { state.engineOn && outcome == null }
+        if (state.engineOn && outcome == null && evaluation != null) {
             Text(
-                status,
+                formatScore(evaluation),
+                modifier = Modifier
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                    .padding(horizontal = 8.dp, vertical = 2.dp),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Spacer(Modifier.width(10.dp))
+        }
+        if (best != null) {
+            Text(
+                best.text,
+                modifier = Modifier.weight(1f).clickable(onClick = onPlayLine).padding(vertical = 12.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        } else {
+            Text(
+                engineStatus(state),
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.bodySmall,
                 color = muted,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (state.engineStatus == EngineStatus.FINISHED && outcome == null) {
+        }
+        // Also Maia's settings, so it is there with the engine off too.
+        IconButton(onClick = onSettings) {
+            Icon(painterResource(UiR.drawable.ic_tune), stringResource(R.string.analysis_engine_settings), tint = muted)
+        }
+        val switchLabel = stringResource(R.string.analysis_engine)
+        Switch(
+            checked = state.engineOn,
+            onCheckedChange = { onToggle() },
+            modifier = Modifier.padding(end = 8.dp).semantics { contentDescription = switchLabel },
+        )
+    }
+}
+
+/** What the engine is doing, or why it is not. */
+@Composable
+private fun engineStatus(state: AnalysisUiState): String {
+    val outcome = state.outcome
+    return when {
+        outcome != null -> stringResource(
+            when (outcome.termination) {
+                Termination.CHECKMATE -> R.string.analysis_outcome_checkmate
+                Termination.STALEMATE -> R.string.analysis_outcome_stalemate
+                else -> R.string.analysis_outcome_draw
+            },
+        )
+        state.engineStatus == EngineStatus.OFF -> stringResource(R.string.analysis_engine_off)
+        state.engineStatus == EngineStatus.FAILED -> stringResource(R.string.analysis_engine_failed)
+        state.depth == null -> stringResource(R.string.analysis_engine_starting)
+        else -> listOfNotNull(
+            state.engineName.ifEmpty { null },
+            stringResource(R.string.analysis_depth, state.depth),
+            state.nodesPerSecond?.takeIf { state.engineStatus == EngineStatus.RUNNING }?.let {
+                stringResource(R.string.analysis_speed, "%,d".format(it / 1000))
+            },
+        ).joinToString(" · ")
+    }
+}
+
+/** The engine tab: what the engine is doing, Maia's moves, and every line the engine reports, two rows each. */
+@Composable
+private fun EngineLines(
+    state: AnalysisUiState,
+    onGoDeeper: () -> Unit,
+    onPlayLine: (Int) -> Unit,
+    onPlayHuman: () -> Unit,
+    modifier: Modifier,
+) {
+    Column(modifier.verticalScroll(rememberScrollState())) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 40.dp).padding(start = 12.dp, end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                engineStatus(state),
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (state.engineStatus == EngineStatus.FINISHED && state.outcome == null) {
                 TextButton(onClick = onGoDeeper) { Text(stringResource(R.string.analysis_go_deeper)) }
             }
-            // Also Maia's settings, so it is there with the engine off too.
-            IconButton(onClick = onLineCount) {
-                Icon(painterResource(UiR.drawable.ic_tune), stringResource(R.string.analysis_engine_settings), tint = muted)
-            }
-            val switchLabel = stringResource(R.string.analysis_engine)
-            Switch(
-                checked = state.engineOn,
-                onCheckedChange = { onToggle() },
-                modifier = Modifier.padding(end = 8.dp).semantics { contentDescription = switchLabel },
-            )
         }
-        if (state.engineOn) {
-            // Room for every line, filled or not: the board below must not move while the
-            // engine starts over at each move, nor at the end of the game.
-            val lines = if (state.outcome == null) state.lines else emptyList()
-            repeat(maxOf(state.lineCount, lines.size)) { index ->
-                val line = lines.getOrNull(index)
+        // Maia's one short row first, where it is seen without scrolling past five lines.
+        if (state.humanShown) HumanMovesRow(state.human, onPlayHuman)
+        if (state.engineOn && state.outcome == null) {
+            state.lines.forEachIndexed { index, line ->
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .then(if (line != null) Modifier.clickable { onPlayLine(index) } else Modifier)
-                        .padding(horizontal = 12.dp, vertical = 3.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                        .clickable { onPlayLine(index) }
+                        .padding(horizontal = 12.dp, vertical = 4.dp),
                 ) {
                     Text(
-                        line?.let { formatScore(it.score) } ?: "",
+                        formatScore(line.score),
                         modifier = Modifier.widthIn(min = 48.dp),
                         style = MaterialTheme.typography.bodyMedium,
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.SemiBold,
                     )
                     Text(
-                        line?.text ?: "",
+                        line.text,
                         style = MaterialTheme.typography.bodyMedium,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
-            if (!state.humanShown) Spacer(Modifier.height(4.dp))
-        }
-        if (state.humanShown) {
-            HumanMovesRow(state.human, onPlayHuman)
-            Spacer(Modifier.height(4.dp))
         }
     }
 }
@@ -701,7 +774,7 @@ private fun MoveList(
             FlowRow(
                 Modifier
                     .fillMaxWidth()
-                    .padding(start = 8.dp + 16.dp * row.depth, end = 8.dp, top = if (variation) 0.dp else 2.dp),
+                    .padding(start = 8.dp + 16.dp * row.depth, end = 8.dp),
                 verticalArrangement = Arrangement.Center,
             ) {
                 for (item in row.items) {
@@ -730,7 +803,7 @@ private fun MoveChip(
     moveClass: MoveClass?,
     onSelect: (GameNode) -> Unit,
 ) {
-    val style = if (variation) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge
+    val style = if (variation) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium
     val color = when {
         current -> MaterialTheme.colorScheme.onPrimaryContainer
         variation -> MaterialTheme.colorScheme.onSurfaceVariant
@@ -741,7 +814,7 @@ private fun MoveChip(
             .clip(RoundedCornerShape(6.dp))
             .background(if (current) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
             .clickable { onSelect(item.node) }
-            .padding(horizontal = 5.dp, vertical = 4.dp),
+            .padding(horizontal = 4.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         item.number?.let {

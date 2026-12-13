@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -144,6 +145,44 @@ class AnalysisScreenTest {
     }
 
     @Test
+    @Config(qualifiers = "ru-w411dp-h834dp-420dpi")
+    fun fiveLinesAndMaiaLeaveTheMovesTheirRoom() {
+        // The author's phone: 5 lines, Maia, fonts at 115 %, the room left by the system bars.
+        org.robolectric.RuntimeEnvironment.setFontScale(1.15f)
+        val game = Pgn.parse(
+            "1. e4 e5 2. Nf3 d6 3. Bc4 Nf6 4. d3 Nbd7 5. c3 Be7 6. d4 O-O 7. dxe5 Nxe5 8. Nxe5 dxe5 " +
+                "9. O-O Qxd1 10. Rxd1 Rd8 11. Rf1 Nxe4 12. Re1 Nd6 13. Bb3 Bf5 14. Na3 a6 15. Be3 h6 *",
+        ).single().game
+        val network = File("../engines/maia/src/test/resources/maia/tiny-mean.pt")
+        val vm = AnalysisViewModel(
+            launchEngine = { UciEngine(ScriptedEngine()) },
+            openings = { names },
+            restored = SavedAnalysis.of(game, game.mainLine()[8]),
+            maiaFile = { network },
+        )
+        compose.setContent {
+            var current by remember { mutableStateOf(AppSettings(analysisLines = 5, maiaElo = 1500)) }
+            ChesswiseTheme {
+                CompositionLocalProvider(
+                    LocalAppSettings provides current,
+                    LocalNetworkAccess provides NetworkAccess(maiaInstalled = true),
+                ) {
+                    AnalysisScreen(viewModel = vm, onSettingsChange = { current = it }, onClose = {}, onEditPosition = {}, onPlay = {})
+                }
+            }
+        }
+        await { vm.state.value.engineStatus == EngineStatus.FINISHED && vm.state.value.human != null }
+        compose.onNodeWithText("Be3").assertIsDisplayed()
+        compose.onRoot().captureRoboImage("build/outputs/roborazzi/analysis_five_lines_ru.png")
+        compose.onNodeWithText("Движок").performClick()
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage("build/outputs/roborazzi/analysis_engine_tab_ru.png")
+        compose.onNodeWithText("Maia 1500").assertIsDisplayed()
+        compose.onNodeWithText("Считать дальше").assertIsDisplayed()
+        assertEquals(5, vm.state.value.lines.size)
+    }
+
+    @Test
     fun maiaShowsTheMovesAHumanWouldChoose() {
         val network = File("../engines/maia/src/test/resources/maia/tiny-mean.pt")
         val vm = AnalysisViewModel(openings = { names }, restored = SavedAnalysis.of(annotated, annotated.mainLine()[3]), maiaFile = { network })
@@ -162,6 +201,9 @@ class AnalysisScreenTest {
         assertEquals(1100, human.elo)
         assertEquals(3, human.moves.size)
         assertTrue(human.moves.zipWithNext().all { (a, b) -> a.probability >= b.probability })
+        // Maia's moves are on the engine tab.
+        compose.onNodeWithText("Maia 1100").assertDoesNotExist()
+        compose.onNodeWithText("Engine").performClick()
         compose.onNodeWithText("Maia 1100").assertExists()
         compose.onRoot().captureRoboImage("build/outputs/roborazzi/analysis_maia.png")
 

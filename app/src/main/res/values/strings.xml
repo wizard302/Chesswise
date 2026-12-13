@@ -274,4 +274,6 @@
     <string name="analysis_maia_label">Maia %1$d</string>
     <string name="analysis_maia_missing">Download a Maia network to see the moves a human would choose.</string>
     <string name="analysis_engine_settings">Engine settings</string>
+    <string name="analysis_tab_moves">Moves</string>
+    <string name="analysis_tab_engine">Engine</string>
 </resources>
