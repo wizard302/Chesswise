@@ -109,6 +109,7 @@ room {
 
 dependencies {
     implementation(project(":core:analysis"))
+    implementation(project(":core:openings"))
     implementation(project(":core:puzzles"))
     implementation(project(":core:chess"))
     implementation(project(":core:ui"))

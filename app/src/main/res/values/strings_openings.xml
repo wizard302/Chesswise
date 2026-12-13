@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Learn section: courses, the opening trainer and the explorer. -->
+<resources>
+    <string name="learn_review_title">Review</string>
+    <plurals name="learn_review_due">
+        <item quantity="one">%1$d move to review</item>
+        <item quantity="other">%1$d moves to review</item>
+    </plurals>
+    <string name="learn_review_done">All caught up. Next review %1$s.</string>
+    <string name="learn_review_empty">Start a course: the moves you learn come back here when it is time to repeat them.</string>
+    <string name="learn_review_start">Review</string>
+    <string name="learn_explorer">Opening explorer</string>
+    <string name="learn_explorer_description">What players choose in each position, with the results of their games</string>
+    <string name="learn_my_courses">My courses</string>
+    <string name="learn_courses">Courses</string>
+    <plurals name="learn_courses_description">
+        <item quantity="one">%1$d opening for White and Black, with variations</item>
+        <item quantity="other">%1$d openings for White and Black, with variations</item>
+    </plurals>
+    <string name="learn_import">Your own repertoire</string>
+    <string name="learn_import_description">Import a PGN with variations and learn your lines like a course</string>
+    <string name="learn_import_name">Name</string>
+    <string name="learn_import_side">I play</string>
+    <plurals name="learn_import_moves">
+        <item quantity="one">%1$d move in the file</item>
+        <item quantity="other">%1$d moves in the file</item>
+    </plurals>
+    <string name="learn_import_empty">The file has no game from the starting position.</string>
+    <string name="learn_import_unreadable">The file could not be read.</string>
+    <string name="learn_import_too_large">The file is too large.</string>
+    <plurals name="learn_progress">
+        <item quantity="one">%1$d of %2$d move learned</item>
+        <item quantity="other">%1$d of %2$d moves learned</item>
+    </plurals>
+    <plurals name="learn_progress_due">
+        <item quantity="one">%1$d to review</item>
+        <item quantity="other">%1$d to review</item>
+    </plurals>
+
+    <string name="course_side_white">For White</string>
+    <string name="course_side_black">For Black</string>
+    <string name="course_started">In my courses</string>
+    <plurals name="course_moves">
+        <item quantity="one">%1$d move</item>
+        <item quantity="other">%1$d moves</item>
+    </plurals>
+    <plurals name="course_lines">
+        <item quantity="one">%1$d line</item>
+        <item quantity="other">%1$d lines</item>
+    </plurals>
+    <string name="course_start">Start the course</string>
+    <string name="course_learn">Learn a new line</string>
+    <plurals name="course_new_lines">
+        <item quantity="one">%1$d new line left</item>
+        <item quantity="other">%1$d new lines left</item>
+    </plurals>
+    <plurals name="course_review">
+        <item quantity="one">Review %1$d move</item>
+        <item quantity="other">Review %1$d moves</item>
+    </plurals>
+    <string name="course_all_learned">Every line is learned. The moves come back for review on schedule.</string>
+    <string name="course_next_due">Next review %1$s</string>
+    <string name="course_play_bot">Play it against the computer</string>
+    <string name="course_open_tree">Open the tree on the analysis board</string>
+    <string name="course_leave">Remove from my courses</string>
+    <string name="course_delete">Delete repertoire</string>
+    <string name="course_delete_confirm">Delete “%1$s”? What you have learned of its moves is kept.</string>
+
+    <string name="trainer_watch">Watch the line</string>
+    <string name="trainer_watch_hint">New moves are shown with an arrow: play them on the board. Then the line is asked again from memory.</string>
+    <string name="trainer_playing">The line plays itself</string>
+    <string name="trainer_new_move">New move: play the arrow</string>
+    <string name="trainer_find_white">Your move: find White\'s move</string>
+    <string name="trainer_find_black">Your move: find Black\'s move</string>
+    <string name="trainer_wrong">Not that one. Play the move shown</string>
+    <string name="trainer_alternative">That move is from another of your lines. Here this line wants a different one</string>
+    <string name="trainer_line_done">Line done</string>
+    <string name="trainer_line_score">Found at the first try: %1$d of %2$d</string>
+    <plurals name="trainer_remaining_lines">
+        <item quantity="one">%1$d new line left</item>
+        <item quantity="other">%1$d new lines left</item>
+    </plurals>
+    <plurals name="trainer_remaining_due">
+        <item quantity="one">%1$d move left to review</item>
+        <item quantity="other">%1$d moves left to review</item>
+    </plurals>
+    <plurals name="trainer_lines_done">
+        <item quantity="one">%1$d line done in this session</item>
+        <item quantity="other">%1$d lines done in this session</item>
+    </plurals>
+    <string name="trainer_nothing_learn">Every line is learned</string>
+    <string name="trainer_nothing_review">Nothing to review right now</string>
+    <string name="trainer_next">Next line</string>
+    <string name="trainer_finish">Done</string>
+    <string name="trainer_play_on">Play on</string>
+
+    <string name="explorer_start">Starting position</string>
+    <string name="explorer_empty">No games reached this position.</string>
+    <string name="explorer_search">Find an opening</string>
+    <string name="explorer_search_hint">Name or ECO code</string>
+    <string name="explorer_column_move">Move</string>
+    <string name="explorer_column_games">Games</string>
+    <string name="explorer_column_results">White · draw · Black</string>
+    <string name="explorer_source">From %1$s rated Lichess games, average rating 1800 and up, blitz and slower.</string>
+    <string name="explorer_play">Play</string>
+
+    <string name="bot_opening">Opening</string>
+    <string name="bot_opening_any">Any</string>
+    <string name="bot_opening_title">The computer\'s opening</string>
+    <string name="bot_opening_any_description">First moves as people play them, different every game</string>
+
+    <string name="analysis_openings_panel">Openings</string>
+</resources>

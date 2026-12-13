@@ -25,6 +25,8 @@ data class SavedGame(
     val botElo: Int = 0,
     /** Which engine plays, by the name of its BotEngine entry. */
     val botEngine: String = "STOCKFISH",
+    /** The opening the computer keeps to, as in BotSetup.opening. */
+    val opening: String? = null,
 )
 
 /**

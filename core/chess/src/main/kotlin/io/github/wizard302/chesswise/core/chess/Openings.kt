@@ -6,6 +6,9 @@ import java.io.Reader
 /** A named opening: its ECO code and English name, e.g. "C65", "Ruy Lopez: Berlin Defense". */
 data class Opening(val eco: String, val name: String)
 
+/** An opening with the moves that define it, in SAN with move numbers as in the data set. */
+data class NamedLine(val opening: Opening, val pgn: String)
+
 /**
  * Opening names by position, from the Lichess opening data set. A game is classified by the
  * last position on its way that has a name, so transpositions find their name too.
@@ -14,6 +17,8 @@ class Openings private constructor(
     private val byPosition: Map<Long, Opening>,
     /** Lines of the source that could not be read or played. */
     val skippedLines: Int,
+    /** Every line of the data set that could be played, in its order. */
+    val lines: List<NamedLine> = emptyList(),
 ) {
     /** Number of named positions. */
     val size: Int get() = byPosition.size
@@ -41,6 +46,7 @@ class Openings private constructor(
          */
         fun read(reader: Reader): Openings {
             val found = HashMap<Long, Pair<Opening, Int>>()
+            val named = ArrayList<NamedLine>()
             var skipped = 0
             (reader as? BufferedReader ?: BufferedReader(reader)).useLines { lines ->
                 for (line in lines) {
@@ -67,11 +73,13 @@ class Openings private constructor(
                         skipped++
                         continue
                     }
+                    val opening = Opening(fields[0], fields[1])
+                    named += NamedLine(opening, fields[2])
                     val known = found[position.hash]
-                    if (known == null || plies < known.second) found[position.hash] = Opening(fields[0], fields[1]) to plies
+                    if (known == null || plies < known.second) found[position.hash] = opening to plies
                 }
             }
-            return Openings(found.mapValues { it.value.first }, skipped)
+            return Openings(found.mapValues { it.value.first }, skipped, named)
         }
     }
 }

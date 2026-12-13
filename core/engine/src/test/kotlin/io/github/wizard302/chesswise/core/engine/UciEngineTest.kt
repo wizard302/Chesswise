@@ -85,6 +85,18 @@ class UciEngineTest {
     }
 
     @Test
+    fun searchMovesAreSentAfterTheLimits() = test {
+        val fake = FakeEngine(bestMove = "bestmove g1f3")
+        val engine = UciEngine(fake)
+        engine.start()
+        val start = Position.START
+        val limits = SearchLimits(moveTimeMillis = 250, searchMoves = listOf(start.parseSan("Nf3")!!, start.parseSan("d4")!!))
+        engine.search(EnginePosition(start), limits).toList()
+        assertEquals("go movetime 250 searchmoves g1f3 d2d4", fake.received.last())
+        engine.close()
+    }
+
+    @Test
     fun clockLimitsAndUnchangedOptionsAreSentOnce() = test {
         val fake = FakeEngine(options = listOf("option name MultiPV type spin default 1 min 1 max 256"))
         val engine = UciEngine(fake)

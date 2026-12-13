@@ -28,6 +28,8 @@ data class GameRoute(
     val humanIsWhite: Boolean = true,
     val botElo: Int = 0,
     val botEngine: String = "STOCKFISH",
+    /** The opening the computer keeps to, as in BotSetup.opening. */
+    val opening: String? = null,
     val resume: Boolean = false,
 )
 
@@ -46,6 +48,24 @@ data class PuzzleRoute(val mode: String, val theme: String? = null, val setId: L
 @Serializable data object PuzzleThemesRoute
 
 @Serializable data object PuzzleSetsRoute
+
+/** The opening explorer, at the position after [moves] (UCI, separated by spaces). */
+@Serializable
+data class OpeningExplorerRoute(val moves: String = "")
+
+/** All the app's courses. */
+@Serializable data object CourseCatalogRoute
+
+/** One course or repertoire of one's own, by its id. */
+@Serializable
+data class CourseRoute(val id: String)
+
+/**
+ * The opening trainer: learning new lines of the repertoire [id], or reviewing what is due in it
+ * (with a null [id], in all of one's repertoires).
+ */
+@Serializable
+data class OpeningTrainerRoute(val id: String? = null, val learn: Boolean = false)
 
 @Serializable data object SettingsRoute
 

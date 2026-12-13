@@ -41,6 +41,10 @@ import io.github.wizard302.chesswise.R
 import io.github.wizard302.chesswise.core.chess.Side
 import io.github.wizard302.chesswise.core.ui.R as UiR
 import io.github.wizard302.chesswise.data.SavedGame
+import io.github.wizard302.chesswise.feature.learn.BotOpeningPicker
+import io.github.wizard302.chesswise.feature.learn.LocalOpeningChoices
+import io.github.wizard302.chesswise.feature.learn.botOpeningName
+import androidx.compose.ui.text.style.TextOverflow
 import io.github.wizard302.chesswise.ui.ModeCard
 import kotlin.math.roundToInt
 import kotlin.random.Random
@@ -183,12 +187,25 @@ fun LocalGameSetupSheet(onDismiss: () -> Unit, onStart: (GameSetup) -> Unit, sta
 
 private const val BOT_ELO_STEP = 20
 
-/** Options for a game against the computer. [startFen] is set when it continues from a position. */
+/**
+ * Options for a game against the computer. [startFen] is set when it continues from a position;
+ * [opening] preselects the opening the computer keeps to (see [BotSetup.opening]), and
+ * [humanSide] the side the person plays.
+ */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun BotGameSetupSheet(onDismiss: () -> Unit, onStart: (GameSetup) -> Unit, startFen: String? = null) {
+fun BotGameSetupSheet(
+    onDismiss: () -> Unit,
+    onStart: (GameSetup) -> Unit,
+    startFen: String? = null,
+    opening: String? = null,
+    humanSide: Side? = null,
+) {
     // 0 White, 1 random, 2 Black.
-    var sideChoice by rememberSaveable { mutableIntStateOf(0) }
+    var sideChoice by rememberSaveable { mutableIntStateOf(if (humanSide == Side.BLACK) 2 else 0) }
+    var openingChoice by rememberSaveable { mutableStateOf(opening) }
+    var choosingOpening by rememberSaveable { mutableStateOf(false) }
+    val openingsOffered = startFen == null && LocalOpeningChoices.current != null
     var engineIndex by rememberSaveable { mutableIntStateOf(0) }
     var elo by rememberSaveable { mutableIntStateOf(BotEngine.STOCKFISH.defaultElo) }
     val engine = BotEngine.entries[engineIndex]
@@ -246,6 +263,14 @@ fun BotGameSetupSheet(onDismiss: () -> Unit, onStart: (GameSetup) -> Unit, start
                 onValueChange = { elo = (it / BOT_ELO_STEP).roundToInt() * BOT_ELO_STEP },
                 valueRange = engine.minElo.toFloat()..engine.maxElo.toFloat(),
             )
+            if (openingsOffered) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.bot_opening), style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+                    TextButton(onClick = { choosingOpening = true }) {
+                        Text(botOpeningName(openingChoice), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
             Text(stringResource(R.string.time_control), style = MaterialTheme.typography.labelLarge)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(
@@ -260,7 +285,7 @@ fun BotGameSetupSheet(onDismiss: () -> Unit, onStart: (GameSetup) -> Unit, start
             Spacer(Modifier.height(16.dp))
             Button(
                 onClick = {
-                    val humanSide = when (sideChoice) {
+                    val chosenSide = when (sideChoice) {
                         0 -> Side.WHITE
                         2 -> Side.BLACK
                         else -> if (Random.nextBoolean()) Side.WHITE else Side.BLACK
@@ -269,7 +294,7 @@ fun BotGameSetupSheet(onDismiss: () -> Unit, onStart: (GameSetup) -> Unit, start
                         GameSetup(
                             startFen = startFen,
                             timeControl = TimeControl.PRESETS.getOrNull(timeIndex),
-                            bot = BotSetup(humanSide, engine.limitFor(elo), engine),
+                            bot = BotSetup(chosenSide, engine.limitFor(elo), engine, openingChoice.takeIf { openingsOffered }),
                         ),
                     )
                 },
@@ -279,6 +304,16 @@ fun BotGameSetupSheet(onDismiss: () -> Unit, onStart: (GameSetup) -> Unit, start
                 Text(stringResource(R.string.start_game), style = MaterialTheme.typography.titleMedium)
             }
         }
+    }
+    if (choosingOpening) {
+        BotOpeningPicker(
+            selected = openingChoice,
+            onPick = {
+                openingChoice = it
+                choosingOpening = false
+            },
+            onDismiss = { choosingOpening = false },
+        )
     }
 }
 

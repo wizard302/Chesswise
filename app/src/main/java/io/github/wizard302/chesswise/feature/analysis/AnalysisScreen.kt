@@ -99,6 +99,10 @@ import io.github.wizard302.chesswise.feature.play.GameSetup
 import io.github.wizard302.chesswise.feature.play.LocalGameSetupSheet
 import io.github.wizard302.chesswise.feature.play.formatScore
 import io.github.wizard302.chesswise.engines.maia.Maia
+import io.github.wizard302.chesswise.core.openings.OpeningStats
+import io.github.wizard302.chesswise.core.chess.toSan
+import io.github.wizard302.chesswise.feature.learn.ExplorerMove
+import io.github.wizard302.chesswise.feature.learn.OpeningMoves
 import io.github.wizard302.chesswise.settings.AppSettings
 import io.github.wizard302.chesswise.ui.LocalNetworkAccess
 import kotlin.math.roundToInt
@@ -126,6 +130,8 @@ fun AnalysisScreen(
     onPlay: (GameSetup) -> Unit,
     reviewOnOpen: Boolean = false,
     onSaveMistakes: suspend (List<MistakePuzzle>) -> Int = { 0 },
+    /** Move statistics of real games, for the openings panel; null while they load. */
+    openingStats: OpeningStats? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val settings = LocalAppSettings.current
@@ -156,6 +162,7 @@ fun AnalysisScreen(
 
     var menuOpen by remember { mutableStateOf(false) }
     var sheet by rememberSaveable { mutableStateOf<Sheet?>(null) }
+    var showOpenings by rememberSaveable { mutableStateOf(false) }
     var editingComment by rememberSaveable { mutableStateOf<String?>(null) }
 
     val pgnCopied = stringResource(R.string.analysis_pgn_copied)
@@ -373,15 +380,26 @@ fun AnalysisScreen(
             if (reviewed != null) {
                 ExplanationCard(reviewed, state.opening?.name, viewModel::playBestInstead)
             }
-            state.opening?.let { opening ->
+            Row(
+                Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(
-                    "${opening.eco} · ${opening.name}",
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+                    state.opening?.let { "${it.eco} · ${it.name}" }.orEmpty(),
+                    modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                if (openingStats != null) {
+                    FilterChip(
+                        selected = showOpenings,
+                        onClick = { showOpenings = !showOpenings },
+                        label = { Text(stringResource(R.string.analysis_openings_panel)) },
+                        leadingIcon = { Icon(painterResource(UiR.drawable.ic_menu_book), contentDescription = null, Modifier.size(18.dp)) },
+                    )
+                }
             }
             val review = state.review
             val header: (@Composable () -> Unit)? = when {
@@ -402,7 +420,21 @@ fun AnalysisScreen(
                 }
                 else -> null
             }
-            MoveList(state, viewModel::select, Modifier.weight(1f).fillMaxWidth(), header)
+            if (showOpenings && openingStats != null) {
+                val position = state.position
+                val moves = remember(position, openingStats) {
+                    openingStats[position].map { ExplorerMove(position.toSan(it.move), it) }
+                }
+                OpeningMoves(
+                    moves = moves,
+                    games = moves.sumOf { it.stats.games },
+                    totalGames = openingStats.totalGames,
+                    onMove = viewModel::onMove,
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                )
+            } else {
+                MoveList(state, viewModel::select, Modifier.weight(1f).fillMaxWidth(), header)
+            }
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)) {
                 ControlButton(
                     UiR.drawable.ic_more_horiz, stringResource(R.string.analysis_move_actions), { sheet = Sheet.MOVE },

@@ -41,7 +41,26 @@ import io.github.wizard302.chesswise.feature.analysis.AnalysisScreen
 import io.github.wizard302.chesswise.feature.analysis.AnalysisViewModel
 import io.github.wizard302.chesswise.feature.analysis.isChess960
 import io.github.wizard302.chesswise.feature.editor.EditorViewModel
+import io.github.wizard302.chesswise.core.openings.BotBook
+import io.github.wizard302.chesswise.core.openings.OpeningStats
+import androidx.compose.runtime.produceState
+import io.github.wizard302.chesswise.feature.learn.BotOpenings
+import io.github.wizard302.chesswise.feature.learn.CourseCatalogScreen
+import io.github.wizard302.chesswise.feature.learn.CourseScreen
 import io.github.wizard302.chesswise.feature.learn.LearnScreen
+import io.github.wizard302.chesswise.feature.learn.LearnViewModel
+import io.github.wizard302.chesswise.feature.learn.LocalOpeningChoices
+import io.github.wizard302.chesswise.feature.learn.OpeningChoices
+import io.github.wizard302.chesswise.feature.learn.OpeningExplorerScreen
+import io.github.wizard302.chesswise.feature.learn.OpeningExplorerViewModel
+import io.github.wizard302.chesswise.feature.learn.OpeningTrainerScreen
+import io.github.wizard302.chesswise.feature.learn.OpeningTrainerViewModel
+import io.github.wizard302.chesswise.feature.learn.repertoireName
+import io.github.wizard302.chesswise.feature.play.BotGameSetupSheet
+import io.github.wizard302.chesswise.navigation.CourseCatalogRoute
+import io.github.wizard302.chesswise.navigation.CourseRoute
+import io.github.wizard302.chesswise.navigation.OpeningExplorerRoute
+import io.github.wizard302.chesswise.navigation.OpeningTrainerRoute
 import io.github.wizard302.chesswise.feature.more.MoreScreen
 import io.github.wizard302.chesswise.feature.editor.EditorScreen
 import io.github.wizard302.chesswise.core.chess.Side
@@ -107,6 +126,7 @@ fun ChesswiseApp() {
                 humanIsWhite = setup.bot?.humanSide != Side.BLACK,
                 botElo = setup.bot?.elo ?: 0,
                 botEngine = (setup.bot?.engine ?: BotEngine.STOCKFISH).name,
+                opening = setup.bot?.opening,
             ),
         ) {
             // One game at a time: a game started from the analysis of an earlier one replaces both.
@@ -125,6 +145,12 @@ fun ChesswiseApp() {
     @Composable
     fun puzzlesHome(): PuzzlesHomeViewModel = viewModel {
         PuzzlesHomeViewModel(container.puzzles, { container.puzzleLibrary.await() }, container::openDocument, container::documentName)
+    }
+
+    /** The Learn section's state, for its home and the screens it opens. */
+    @Composable
+    fun learnHome(): LearnViewModel = viewModel {
+        LearnViewModel(container.openingRepository, container::openDocument, container::documentName)
     }
 
     /** Opens [fen] on the analysis board, from the position editor. */
@@ -152,7 +178,19 @@ fun ChesswiseApp() {
         openDownloads = { navController.navigate(DownloadsRoute) { launchSingleTop = true } },
     )
 
-    CompositionLocalProvider(LocalAppSettings provides settings, LocalNetworkAccess provides networkAccess) {
+    val openingChoices = remember {
+        OpeningChoices(
+            courses = { container.courses.await() },
+            mine = container.openingRepository.myRepertoires,
+            openings = { container.openings.await() },
+        )
+    }
+
+    CompositionLocalProvider(
+        LocalAppSettings provides settings,
+        LocalNetworkAccess provides networkAccess,
+        LocalOpeningChoices provides openingChoices,
+    ) {
         Scaffold(
             // Every screen deals with the system bars itself.
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -270,7 +308,139 @@ fun ChesswiseApp() {
                         },
                     )
                 }
-                composable<LearnRoute> { LearnScreen() }
+                composable<LearnRoute> {
+                    val viewModel = learnHome()
+                    val state by viewModel.state.collectAsStateWithLifecycle()
+                    LearnScreen(
+                        state = state,
+                        onReview = { navController.navigate(OpeningTrainerRoute()) },
+                        onExplorer = { navController.navigate(OpeningExplorerRoute()) },
+                        onCourse = { navController.navigate(CourseRoute(it)) },
+                        onCatalog = { navController.navigate(CourseCatalogRoute) },
+                        onImport = viewModel::importFile,
+                        onConfirmImport = { name, side ->
+                            viewModel.confirmImport(name, side) { id -> navController.navigate(CourseRoute(id)) }
+                        },
+                        onDismissImport = viewModel::dismissImport,
+                    )
+                }
+                composable<CourseCatalogRoute> {
+                    val state by learnHome().state.collectAsStateWithLifecycle()
+                    CourseCatalogScreen(
+                        state = state,
+                        onCourse = { navController.navigate(CourseRoute(it)) },
+                        onClose = { navController.popBackStack() },
+                    )
+                }
+                composable<CourseRoute> { entry ->
+                    val route = entry.toRoute<CourseRoute>()
+                    val viewModel = learnHome()
+                    val state by viewModel.state.collectAsStateWithLifecycle()
+                    val summary = state.summary(route.id)
+                    var playOpen by remember { mutableStateOf(false) }
+                    CourseScreen(
+                        summary = summary,
+                        onLearn = { navController.navigate(OpeningTrainerRoute(route.id, learn = true)) },
+                        onReview = { navController.navigate(OpeningTrainerRoute(route.id)) },
+                        onPlay = { playOpen = true },
+                        onOpenTree = {
+                            summary?.let {
+                                container.savedAnalysis.save(SavedAnalysis.of(it.repertoire.game, it.repertoire.tabiya, it.side == Side.WHITE))
+                                openAnalysisBoard()
+                            }
+                        },
+                        onLeave = { viewModel.leaveCourse(route.id) },
+                        onDelete = {
+                            viewModel.deleteRepertoire(route.id)
+                            navController.popBackStack()
+                        },
+                        onClose = { navController.popBackStack() },
+                    )
+                    if (playOpen && summary != null) {
+                        BotGameSetupSheet(
+                            onDismiss = { playOpen = false },
+                            onStart = {
+                                playOpen = false
+                                startGame(it)
+                            },
+                            opening = route.id,
+                            humanSide = summary.side,
+                        )
+                    }
+                }
+                composable<OpeningTrainerRoute> { entry ->
+                    val route = entry.toRoute<OpeningTrainerRoute>()
+                    val viewModel = viewModel {
+                        OpeningTrainerViewModel(
+                            repertoireId = route.id,
+                            learn = route.learn,
+                            repository = container.openingRepository,
+                            openings = { container.openings.await() },
+                        )
+                    }
+                    val trainerState by viewModel.state.collectAsStateWithLifecycle()
+                    val learnState by learnHome().state.collectAsStateWithLifecycle()
+                    var playFen by remember { mutableStateOf<String?>(null) }
+                    val repertoire = trainerState.repertoireId?.let { learnState.summary(it)?.repertoire }
+                    val title = when {
+                        route.id != null && repertoire != null -> repertoireName(repertoire)
+                        else -> stringResource(R.string.learn_review_title)
+                    }
+                    OpeningTrainerScreen(
+                        viewModel = viewModel,
+                        title = title,
+                        onClose = { navController.popBackStack() },
+                        onAnalyse = {
+                            viewModel.analysis()?.let { analysis ->
+                                container.savedAnalysis.save(analysis)
+                                openAnalysisBoard()
+                            }
+                        },
+                        onPlayOn = { playFen = viewModel.currentFen() },
+                    )
+                    playFen?.let { fen ->
+                        BotGameSetupSheet(
+                            onDismiss = { playFen = null },
+                            onStart = {
+                                playFen = null
+                                startGame(it)
+                            },
+                            startFen = fen,
+                            humanSide = viewModel.side,
+                        )
+                    }
+                }
+                composable<OpeningExplorerRoute> { entry ->
+                    val route = entry.toRoute<OpeningExplorerRoute>()
+                    val viewModel = viewModel {
+                        OpeningExplorerViewModel(
+                            stats = { container.openingStats.await() },
+                            openings = { container.openings.await() },
+                            initialMoves = route.moves,
+                        )
+                    }
+                    var playOpen by remember { mutableStateOf(false) }
+                    OpeningExplorerScreen(
+                        viewModel = viewModel,
+                        onClose = { navController.popBackStack() },
+                        onAnalyse = {
+                            container.savedAnalysis.save(viewModel.analysis())
+                            openAnalysisBoard()
+                        },
+                        onPlay = { playOpen = true },
+                    )
+                    if (playOpen) {
+                        val fen = viewModel.currentFen()
+                        BotGameSetupSheet(
+                            onDismiss = { playOpen = false },
+                            onStart = {
+                                playOpen = false
+                                startGame(it)
+                            },
+                            startFen = fen.takeUnless { it == Position.START_FEN },
+                        )
+                    }
+                }
                 composable<AnalysisRoute> {
                     val viewModel = viewModel { AnalysisHomeViewModel(container.savedAnalysis, container::openDocument) }
                     LaunchedEffect(incoming) {
@@ -300,8 +470,10 @@ fun ChesswiseApp() {
                             maiaFile = container::maiaFile,
                         )
                     }
+                    val openingStats by produceState<OpeningStats?>(null) { value = container.openingStats.await() }
                     AnalysisScreen(
                         viewModel = viewModel,
+                        openingStats = openingStats,
                         onSettingsChange = { changed -> scope.launch { settingsRepository.update(changed) } },
                         onClose = { navController.popBackStack() },
                         onEditPosition = { fen -> navController.navigate(EditorRoute(fen)) },
@@ -327,6 +499,7 @@ fun ChesswiseApp() {
                                         if (saved.humanIsWhite) Side.WHITE else Side.BLACK,
                                         saved.botElo.takeIf { it > 0 },
                                         botEngineOf(saved.botEngine),
+                                        saved.opening,
                                     )
                                 } else {
                                     null
@@ -343,6 +516,7 @@ fun ChesswiseApp() {
                                         if (route.humanIsWhite) Side.WHITE else Side.BLACK,
                                         route.botElo.takeIf { it > 0 },
                                         botEngineOf(route.botEngine),
+                                        route.opening,
                                     )
                                 } else {
                                     null
@@ -357,6 +531,17 @@ fun ChesswiseApp() {
                             launchAnalysisEngine = if (opponent == BotEngine.STOCKFISH) null else container.launchStockfish,
                             store = container.savedGame,
                             restored = saved,
+                            openingBook = {
+                                val bot = setup.bot
+                                if (bot == null) {
+                                    BotBook.NONE
+                                } else {
+                                    val repertoire = bot.opening
+                                        ?.takeUnless { it.startsWith(BotOpenings.LINE_PREFIX) }
+                                        ?.let { container.openingRepository.repertoire(it) }
+                                    BotOpenings.bookFor(bot, container.openingStats.await(), repertoire, container.openings.await())
+                                }
+                            },
                         )
                     }
                     val you = stringResource(R.string.player_you)

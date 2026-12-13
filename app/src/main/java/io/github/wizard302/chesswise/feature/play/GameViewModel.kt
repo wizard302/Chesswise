@@ -15,6 +15,7 @@ import io.github.wizard302.chesswise.core.chess.Square
 import io.github.wizard302.chesswise.core.chess.Termination
 import io.github.wizard302.chesswise.core.chess.parseUci
 import io.github.wizard302.chesswise.core.chess.toSan
+import io.github.wizard302.chesswise.core.engine.Bound
 import io.github.wizard302.chesswise.core.engine.EngineException
 import io.github.wizard302.chesswise.core.engine.EngineLine
 import io.github.wizard302.chesswise.core.engine.EnginePosition
@@ -22,6 +23,7 @@ import io.github.wizard302.chesswise.core.engine.Score
 import io.github.wizard302.chesswise.core.engine.SearchLimits
 import io.github.wizard302.chesswise.core.engine.SearchUpdate
 import io.github.wizard302.chesswise.core.engine.UciEngine
+import io.github.wizard302.chesswise.core.openings.BotBook
 import io.github.wizard302.chesswise.data.SavedGame
 import io.github.wizard302.chesswise.data.SavedGameStore
 import kotlin.random.Random
@@ -71,6 +73,11 @@ data class BotSetup(
     /** Playing strength, or null for the engine's full strength. */
     val elo: Int?,
     val engine: BotEngine = BotEngine.STOCKFISH,
+    /**
+     * The opening the computer keeps to: a course or repertoire id, or "l:" and the moves of a
+     * named opening (see feature/learn/BotOpenings.kt). Null for variety from real games.
+     */
+    val opening: String? = null,
 )
 
 /** How a game is started: two people on one device, or one against the computer if [bot] is set. */
@@ -155,6 +162,8 @@ data class GameUiState(
  *   engine does both jobs.
  * @param store where the game in progress is kept, so that it survives the app being closed.
  * @param restored a game from [store] to continue instead of starting a new one.
+ * @param openingBook the opening the computer keeps to: book moves it plays as they are, and a
+ *   plan whose moves it plays when Stockfish finds them good enough.
  */
 class GameViewModel(
     private val setup: GameSetup,
@@ -162,6 +171,7 @@ class GameViewModel(
     private val launchAnalysisEngine: (() -> UciEngine)? = null,
     private val store: SavedGameStore? = null,
     restored: SavedGame? = null,
+    private val openingBook: suspend () -> BotBook = { BotBook.NONE },
 ) : ViewModel() {
     private var game = createGame()
     private var live: GameNode = game.root
@@ -244,6 +254,7 @@ class GameViewModel(
                 humanIsWhite = setup.bot?.humanSide != Side.BLACK,
                 botElo = setup.bot?.elo ?: 0,
                 botEngine = setup.bot?.engine?.name ?: BotEngine.STOCKFISH.name,
+                opening = setup.bot?.opening,
             ),
         )
     }
@@ -310,6 +321,18 @@ class GameViewModel(
         thinking = viewModelScope.launch {
             try {
                 val started = System.nanoTime()
+                val book = book()
+                val bookMove = book.book.pick(node.position, Random.Default)
+                    ?: planMove(book, node)
+                    ?: book.variety.pick(node.position, Random.Default)
+                if (bookMove != null) {
+                    // Checking a planned move takes time already; a book move none.
+                    val elapsed = (System.nanoTime() - started) / 1_000_000
+                    if (elapsed < MIN_REPLY_MILLIS) delay(MIN_REPLY_MILLIS - elapsed)
+                    thinking = null
+                    if (node === live) play(bookMove) else publish()
+                    return@launch
+                }
                 val running = engine()
                 running.setStrength(setup.bot?.elo)
                 val control = setup.timeControl
@@ -355,6 +378,67 @@ class GameViewModel(
             }
         }
         publish()
+    }
+
+    private var loadedBook: BotBook? = null
+
+    /** False once checking planned moves failed: the game goes on without the plan. */
+    private var planUsable = true
+
+    /** The computer's opening book, loaded on first use; none for Chess960. */
+    private suspend fun book(): BotBook {
+        loadedBook?.let { return it }
+        val book = if (game.chess960) BotBook.NONE else openingBook()
+        return book.also { loadedBook = it }
+    }
+
+    /**
+     * A move of the opening's plan for the position of [node], if Stockfish at full strength
+     * finds it no more than [PLAN_TOLERANCE_CP] worse than its best move; null if the plan has
+     * none, none is good enough, or the clock is too short to check.
+     */
+    private suspend fun planMove(book: BotBook, node: GameNode): Move? {
+        if (!planUsable || book.plan.isEmpty) return null
+        val candidates = book.plan.candidates(node.position).take(MAX_PLAN_CANDIDATES)
+        if (candidates.isEmpty()) return null
+        val control = setup.timeControl
+        if (control != null && botMoveMillis(remaining(node.position.sideToMove), control.incrementMillis) < BOT_MOVE_MILLIS) return null
+        return try {
+            val checker = analysisEngine()
+            checker.setStrength(null)
+            val position = EnginePosition(game.startPosition, node.pathFromRoot().map { it.move!! })
+            val (best, bestScore) = scoreOf(checker, position, SearchLimits(moveTimeMillis = PLAN_CHECK_MILLIS))
+            if (best != null && best in candidates) return best
+            if (bestScore == null) return null
+            candidates.firstOrNull { candidate ->
+                val (_, score) = scoreOf(checker, position, SearchLimits(moveTimeMillis = PLAN_CHECK_MILLIS, searchMoves = listOf(candidate)))
+                score != null && bestScore - score <= PLAN_TOLERANCE_CP
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // Without a checker the plan is left alone; the engine that plays reports its own trouble.
+            planUsable = false
+            null
+        }
+    }
+
+    /** The best move of a search and its score in centipawns for the side to move, mates far beyond any. */
+    private suspend fun scoreOf(engine: UciEngine, position: EnginePosition, limits: SearchLimits): Pair<Move?, Int?> {
+        var score: Int? = null
+        var best: Move? = null
+        engine.search(position, limits).collect { update ->
+            when (update) {
+                is SearchUpdate.Info -> if (update.line.multiPv == 1 && update.line.bound == Bound.EXACT) {
+                    score = when (val value = update.line.score) {
+                        is Score.Centipawns -> value.value
+                        is Score.Mate -> if (value.moves > 0) MATE_CP - value.moves else -MATE_CP - value.moves
+                    }
+                }
+                is SearchUpdate.BestMove -> best = update.move
+            }
+        }
+        return best to score
     }
 
     /** The running engine, started on first use. */
@@ -734,6 +818,17 @@ class GameViewModel(
 
     private companion object {
         const val MIN_REPLY_MILLIS = 450L
+
+        /** How much worse than the best move a move of the opening's plan may be. */
+        const val PLAN_TOLERANCE_CP = 30
+
+        /** How long Stockfish looks at the position, and at each planned move, before one is played. */
+        const val PLAN_CHECK_MILLIS = 250L
+
+        /** Planned moves checked at most per move, to keep the reply quick. */
+        const val MAX_PLAN_CANDIDATES = 3
+
+        const val MATE_CP = 100_000
 
         /** How long the engine looks at a position for a hint or the evaluation bar. */
         const val ANALYSIS_MILLIS = 1500L

@@ -55,8 +55,10 @@ data class SearchLimits(
     val blackTimeMillis: Long? = null,
     val whiteIncrementMillis: Long = 0,
     val blackIncrementMillis: Long = 0,
+    /** Only these moves are searched ("searchmoves"); all moves when empty. */
+    val searchMoves: List<Move> = emptyList(),
 ) {
-    internal fun toGoCommand(): String {
+    internal fun toGoCommand(chess960: Boolean = false): String {
         val sb = StringBuilder("go")
         depth?.let { sb.append(" depth ").append(it) }
         moveTimeMillis?.let { sb.append(" movetime ").append(it) }
@@ -66,7 +68,12 @@ data class SearchLimits(
             sb.append(" btime ").append(blackTimeMillis.coerceAtLeast(1))
             sb.append(" winc ").append(whiteIncrementMillis).append(" binc ").append(blackIncrementMillis)
         }
-        if (sb.length == 2) sb.append(" infinite")
+        val limited = sb.length > 2
+        if (searchMoves.isNotEmpty()) {
+            sb.append(" searchmoves")
+            for (move in searchMoves) sb.append(' ').append(move.toUci(chess960))
+        }
+        if (!limited) sb.append(" infinite")
         return sb.toString()
     }
 

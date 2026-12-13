@@ -12,7 +12,14 @@ import java.util.concurrent.LinkedBlockingQueue
  *
  * @param failAfterMoves the "process" dies when asked for a move after this many answers.
  */
-class ScriptedEngine(private val failAfterMoves: Int = Int.MAX_VALUE) : UciTransport {
+class ScriptedEngine(
+    private val failAfterMoves: Int = Int.MAX_VALUE,
+    /**
+     * Scores of moves in UCI for the side to move; with it the engine plays the best scored
+     * move (unlisted moves score 0) and honours "searchmoves".
+     */
+    private val scores: Map<String, Int>? = null,
+) : UciTransport {
     private val output = LinkedBlockingQueue<String>()
     private var position = Position.START
     private var answered = 0
@@ -36,6 +43,16 @@ class ScriptedEngine(private val failAfterMoves: Int = Int.MAX_VALUE) : UciTrans
             line.startsWith("go") -> {
                 if (answered++ >= failAfterMoves) {
                     output.put(END)
+                    return
+                }
+                if (scores != null) {
+                    val only = line.substringAfter(" searchmoves ", "").split(' ').filter { it.length >= 4 && it[1].isDigit() }
+                    val moves = position.legalMoves.map { it.toUci() }.filter { only.isEmpty() || it in only }
+                        .sortedWith(compareByDescending<String> { scores[it] ?: 0 }.thenBy { it })
+                    moves.take(multiPv).forEachIndexed { index, move ->
+                        output.put("info depth 1 multipv ${index + 1} score cp ${scores[move] ?: 0} pv $move")
+                    }
+                    output.put("bestmove ${moves.firstOrNull() ?: "(none)"}")
                     return
                 }
                 val moves = position.legalMoves.map { it.toUci() }.sorted()

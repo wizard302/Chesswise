@@ -1,0 +1,62 @@
+# The app's opening courses. Each line: id, side, the moves that define the opening (SAN,
+# move numbers optional). Several defining lines are separated by " | "; the tree grows from
+# the end of each. After them, our side plays the most popular sound move and the opponent's
+# popular replies branch the tree (see CourseShape in core/openings).
+# Names and descriptions are in the app: feature/learn/CourseTexts.kt and strings_openings.xml.
+
+# For White, against 1...e5
+italian	White	1. e4 e5 2. Nf3 Nc6 3. Bc4
+ruy-lopez	White	1. e4 e5 2. Nf3 Nc6 3. Bb5
+scotch	White	1. e4 e5 2. Nf3 Nc6 3. d4
+vienna	White	1. e4 e5 2. Nc3
+kings-gambit	White	1. e4 e5 2. f4
+vs-petrov	White	1. e4 e5 2. Nf3 Nf6
+vs-philidor	White	1. e4 e5 2. Nf3 d6
+
+# For White, against other answers to 1. e4
+open-sicilian	White	1. e4 c5 2. Nf3 d6 3. d4 | 1. e4 c5 2. Nf3 Nc6 3. d4 | 1. e4 c5 2. Nf3 e6 3. d4
+alapin	White	1. e4 c5 2. c3
+vs-french	White	1. e4 e6 2. d4 d5 3. e5
+vs-caro-kann	White	1. e4 c6 2. d4 d5 3. e5
+vs-scandinavian	White	1. e4 d5 2. exd5
+vs-pirc	White	1. e4 d6 2. d4 Nf6 3. Nc3 | 1. e4 g6 2. d4 Bg7 3. Nc3
+vs-alekhine	White	1. e4 Nf6 2. e5
+
+# For White, closed openings
+queens-gambit	White	1. d4 d5 2. c4
+london	White	1. d4 d5 2. Bf4 | 1. d4 Nf6 2. Bf4
+catalan	White	1. d4 Nf6 2. c4 e6 3. g3
+vs-kings-indian	White	1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4
+vs-grunfeld	White	1. d4 Nf6 2. c4 g6 3. Nc3 d5
+vs-nimzo-indian	White	1. d4 Nf6 2. c4 e6 3. Nc3 Bb4
+vs-dutch	White	1. d4 f5
+vs-benoni	White	1. d4 Nf6 2. c4 c5 3. d5
+english	White	1. c4
+reti	White	1. Nf3 d5 2. c4
+
+# For Black, against 1. e4
+sicilian-najdorf	Black	1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6
+sicilian-dragon	Black	1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6
+sicilian-sveshnikov	Black	1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 e5
+sicilian-accelerated-dragon	Black	1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6
+open-games-black	Black	1. e4 e5
+petrov	Black	1. e4 e5 2. Nf3 Nf6
+french	Black	1. e4 e6
+caro-kann	Black	1. e4 c6
+scandinavian	Black	1. e4 d5
+pirc	Black	1. e4 d6 2. d4 Nf6
+alekhine	Black	1. e4 Nf6
+
+# For Black, against 1. d4 and others
+queens-gambit-declined	Black	1. d4 d5 2. c4 e6
+slav	Black	1. d4 d5 2. c4 c6
+queens-gambit-accepted	Black	1. d4 d5 2. c4 dxc4
+kings-indian	Black	1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 | 1. d4 Nf6 2. c4 g6 3. Nf3 Bg7 | 1. d4 Nf6 2. c4 g6 3. g3 Bg7
+grunfeld	Black	1. d4 Nf6 2. c4 g6 3. Nc3 d5
+nimzo-indian	Black	1. d4 Nf6 2. c4 e6 3. Nc3 Bb4
+queens-indian	Black	1. d4 Nf6 2. c4 e6 3. Nf3 b6
+dutch	Black	1. d4 f5
+benko	Black	1. d4 Nf6 2. c4 c5 3. d5 b5
+vs-london	Black	1. d4 d5 2. Bf4 | 1. d4 Nf6 2. Bf4
+vs-english	Black	1. c4 e5
+vs-reti	Black	1. Nf3 d5

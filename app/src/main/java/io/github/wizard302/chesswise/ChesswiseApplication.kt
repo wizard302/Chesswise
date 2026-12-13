@@ -8,8 +8,11 @@ import android.os.storage.StorageManager
 import androidx.core.net.toUri
 import io.github.wizard302.chesswise.core.chess.Openings
 import io.github.wizard302.chesswise.core.engine.UciEngine
+import io.github.wizard302.chesswise.core.openings.OpeningStats
+import io.github.wizard302.chesswise.core.openings.Repertoire
 import io.github.wizard302.chesswise.core.puzzles.PuzzleLibrary
 import io.github.wizard302.chesswise.data.ChesswiseDatabase
+import io.github.wizard302.chesswise.data.openings.OpeningRepository
 import io.github.wizard302.chesswise.data.puzzles.PuzzleRepository
 import io.github.wizard302.chesswise.data.SavedAnalysisStore
 import io.github.wizard302.chesswise.data.SavedGameStore
@@ -102,6 +105,30 @@ class AppContainer(context: Context) {
         }
     }
 
+    /** Move statistics of real games by position, read from the assets when first needed (a few MB in memory). */
+    val openingStats: Deferred<OpeningStats> by lazy {
+        scope.async(Dispatchers.IO) {
+            try {
+                appContext.assets.open(OPENING_STATS_ASSET).use(OpeningStats::read)
+            } catch (_: IOException) {
+                OpeningStats.EMPTY
+            }
+        }
+    }
+
+    /** The app's opening courses, read from the assets when first needed. */
+    val courses: Deferred<List<Repertoire>> by lazy {
+        scope.async(Dispatchers.IO) {
+            try {
+                Repertoire.readCourses(appContext.assets.open(COURSES_ASSET).reader().use { it.readText() })
+            } catch (_: IOException) {
+                emptyList()
+            }
+        }
+    }
+
+    val openingRepository: OpeningRepository by lazy { OpeningRepository(database, courses = { courses.await() }) }
+
     /** A game or position handed to the app by another one, waiting to be opened. */
     val incoming = MutableStateFlow<Incoming?>(null)
 
@@ -162,6 +189,8 @@ sealed interface Incoming {
 
 private const val OPENINGS_ASSET = "openings.tsv"
 private const val PUZZLES_ASSET = "puzzles.tsv"
+private const val OPENING_STATS_ASSET = "opening_stats.bin"
+private const val COURSES_ASSET = "courses.pgn"
 
 class ChesswiseApplication : Application() {
     lateinit var container: AppContainer

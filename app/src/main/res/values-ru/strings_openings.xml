@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="learn_review_title">Повторение</string>
+    <plurals name="learn_review_due">
+        <item quantity="one">%1$d ход ждёт повторения</item>
+        <item quantity="few">%1$d хода ждут повторения</item>
+        <item quantity="many">%1$d ходов ждут повторения</item>
+        <item quantity="other">%1$d хода ждут повторения</item>
+    </plurals>
+    <string name="learn_review_done">Всё повторено. Следующее повторение %1$s.</string>
+    <string name="learn_review_empty">Начните курс: выученные ходы будут возвращаться сюда, когда их пора повторить.</string>
+    <string name="learn_review_start">Повторить</string>
+    <string name="learn_explorer">Справочник дебютов</string>
+    <string name="learn_explorer_description">Что выбирают игроки в каждой позиции и чем заканчиваются их партии</string>
+    <string name="learn_my_courses">Мои курсы</string>
+    <string name="learn_courses">Курсы</string>
+    <plurals name="learn_courses_description">
+        <item quantity="one">%1$d дебют за белых и чёрных, с вариантами</item>
+        <item quantity="few">%1$d дебюта за белых и чёрных, с вариантами</item>
+        <item quantity="many">%1$d дебютов за белых и чёрных, с вариантами</item>
+        <item quantity="other">%1$d дебюта за белых и чёрных, с вариантами</item>
+    </plurals>
+    <string name="learn_import">Свой репертуар</string>
+    <string name="learn_import_description">Импортируйте PGN с вариантами и учите свои линии так же, как курсы</string>
+    <string name="learn_import_name">Название</string>
+    <string name="learn_import_side">Я играю за</string>
+    <plurals name="learn_import_moves">
+        <item quantity="one">%1$d ход в файле</item>
+        <item quantity="few">%1$d хода в файле</item>
+        <item quantity="many">%1$d ходов в файле</item>
+        <item quantity="other">%1$d хода в файле</item>
+    </plurals>
+    <string name="learn_import_empty">В файле нет партий из начальной позиции.</string>
+    <string name="learn_import_unreadable">Не удалось прочитать файл.</string>
+    <string name="learn_import_too_large">Файл слишком большой.</string>
+    <plurals name="learn_progress">
+        <item quantity="one">Выучено %1$d из %2$d хода</item>
+        <item quantity="few">Выучено %1$d из %2$d ходов</item>
+        <item quantity="many">Выучено %1$d из %2$d ходов</item>
+        <item quantity="other">Выучено %1$d из %2$d хода</item>
+    </plurals>
+    <plurals name="learn_progress_due">
+        <item quantity="one">%1$d к повторению</item>
+        <item quantity="few">%1$d к повторению</item>
+        <item quantity="many">%1$d к повторению</item>
+        <item quantity="other">%1$d к повторению</item>
+    </plurals>
+
+    <string name="course_side_white">За белых</string>
+    <string name="course_side_black">За чёрных</string>
+    <string name="course_started">В моих курсах</string>
+    <plurals name="course_moves">
+        <item quantity="one">%1$d ход</item>
+        <item quantity="few">%1$d хода</item>
+        <item quantity="many">%1$d ходов</item>
+        <item quantity="other">%1$d хода</item>
+    </plurals>
+    <plurals name="course_lines">
+        <item quantity="one">%1$d линия</item>
+        <item quantity="few">%1$d линии</item>
+        <item quantity="many">%1$d линий</item>
+        <item quantity="other">%1$d линии</item>
+    </plurals>
+    <string name="course_start">Начать курс</string>
+    <string name="course_learn">Учить новую линию</string>
+    <plurals name="course_new_lines">
+        <item quantity="one">Осталась %1$d новая линия</item>
+        <item quantity="few">Осталось %1$d новые линии</item>
+        <item quantity="many">Осталось %1$d новых линий</item>
+        <item quantity="other">Осталось %1$d новой линии</item>
+    </plurals>
+    <plurals name="course_review">
+        <item quantity="one">Повторить %1$d ход</item>
+        <item quantity="few">Повторить %1$d хода</item>
+        <item quantity="many">Повторить %1$d ходов</item>
+        <item quantity="other">Повторить %1$d хода</item>
+    </plurals>
+    <string name="course_all_learned">Все линии выучены. Ходы будут возвращаться на повторение по расписанию.</string>
+    <string name="course_next_due">Следующее повторение %1$s</string>
+    <string name="course_play_bot">Сыграть против компьютера</string>
+    <string name="course_open_tree">Открыть дерево на доске анализа</string>
+    <string name="course_leave">Убрать из моих курсов</string>
+    <string name="course_delete">Удалить репертуар</string>
+    <string name="course_delete_confirm">Удалить «%1$s»? Выученные ходы сохранятся.</string>
+
+    <string name="trainer_watch">Смотрите линию</string>
+    <string name="trainer_watch_hint">Новые ходы показаны стрелкой — сделайте их на доске. Потом линию нужно будет повторить по памяти.</string>
+    <string name="trainer_playing">Линия разыгрывается</string>
+    <string name="trainer_new_move">Новый ход: сделайте ход по стрелке</string>
+    <string name="trainer_find_white">Ваш ход: найдите ход белых</string>
+    <string name="trainer_find_black">Ваш ход: найдите ход чёрных</string>
+    <string name="trainer_wrong">Не тот ход. Сделайте показанный</string>
+    <string name="trainer_alternative">Этот ход из другой вашей линии. Здесь в этой линии нужен другой</string>
+    <string name="trainer_line_done">Линия пройдена</string>
+    <string name="trainer_line_score">С первой попытки: %1$d из %2$d</string>
+    <plurals name="trainer_remaining_lines">
+        <item quantity="one">Осталась %1$d новая линия</item>
+        <item quantity="few">Осталось %1$d новые линии</item>
+        <item quantity="many">Осталось %1$d новых линий</item>
+        <item quantity="other">Осталось %1$d новой линии</item>
+    </plurals>
+    <plurals name="trainer_remaining_due">
+        <item quantity="one">Осталось повторить %1$d ход</item>
+        <item quantity="few">Осталось повторить %1$d хода</item>
+        <item quantity="many">Осталось повторить %1$d ходов</item>
+        <item quantity="other">Осталось повторить %1$d хода</item>
+    </plurals>
+    <plurals name="trainer_lines_done">
+        <item quantity="one">За это занятие пройдена %1$d линия</item>
+        <item quantity="few">За это занятие пройдено %1$d линии</item>
+        <item quantity="many">За это занятие пройдено %1$d линий</item>
+        <item quantity="other">За это занятие пройдено %1$d линии</item>
+    </plurals>
+    <string name="trainer_nothing_learn">Все линии выучены</string>
+    <string name="trainer_nothing_review">Сейчас повторять нечего</string>
+    <string name="trainer_next">Следующая линия</string>
+    <string name="trainer_finish">Готово</string>
+    <string name="trainer_play_on">Доиграть</string>
+
+    <string name="explorer_start">Начальная позиция</string>
+    <string name="explorer_empty">Нет партий с этой позицией.</string>
+    <string name="explorer_search">Найти дебют</string>
+    <string name="explorer_search_hint">Название или код ECO</string>
+    <string name="explorer_column_move">Ход</string>
+    <string name="explorer_column_games">Партии</string>
+    <string name="explorer_column_results">Белые · ничья · чёрные</string>
+    <string name="explorer_source">По %1$s рейтинговым партиям Lichess: средний рейтинг от 1800, блиц и медленнее.</string>
+    <string name="explorer_play">Играть</string>
+
+    <string name="bot_opening">Дебют</string>
+    <string name="bot_opening_any">Любой</string>
+    <string name="bot_opening_title">Дебют компьютера</string>
+    <string name="bot_opening_any_description">Первые ходы — как у людей, в каждой партии по-разному</string>
+
+    <string name="analysis_openings_panel">Дебюты</string>
+</resources>

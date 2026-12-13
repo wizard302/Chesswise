@@ -31,6 +31,7 @@ work for this project.
 | CuckooChess chess engine by Peter Österlund, with the UCI control code from DroidFish (`engines/cuckoo`, see its README) | <https://github.com/peterosterlund2/droidfish> | GPL-3.0-or-later |
 | Evaluation network `nn-61e7af4bb97d.nnue` (`engines/stockfish/nets`), embedded in the engine binary | <https://tests.stockfishchess.org/nns> | CC0-1.0 |
 | Chess opening names by the Lichess contributors (`app/src/main/assets/openings.tsv`, made by `tools/openings/fetch.py` from commit `48a8c0e`) | <https://github.com/lichess-org/chess-openings> | CC0-1.0 |
+| Opening move statistics from the Lichess game database (`app/src/main/assets/opening_stats.bin`: moves of rated games of November 2026, `lichess_db_standard_rated_2026-11.pgn.zst`, counted by `tools/openings` from the start of the file; average rating 1800 and up, blitz and slower). The opening courses (`app/src/main/assets/courses.pgn`) are built by the same tool from these statistics, with moves checked by Stockfish | <https://database.lichess.org/#standard_games> | CC0-1.0 |
 | Chess puzzles from the Lichess puzzle database (`app/src/main/assets/puzzles.tsv`: 102 108 puzzles chosen by `tools/puzzles/build.py` from the dump of 2026-12-01, `lichess_db_puzzle.csv.zst`, SHA-256 `5ca83388981ff2f480ebc2e18f532bef820ec89312ec0583cd5c19a9d52ef12a`) | <https://database.lichess.org/#puzzles> | CC0-1.0 |
 
 ### Downloaded on request (not part of the app)

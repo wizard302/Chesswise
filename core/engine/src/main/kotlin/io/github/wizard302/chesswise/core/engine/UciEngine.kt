@@ -130,7 +130,7 @@ class UciEngine(
             val current = position.current
             setOptionLocked("MultiPV", multiPv.coerceAtLeast(1).toString())
             send(positionCommand(position))
-            send(limits.toGoCommand())
+            send(limits.toGoCommand(chess960 = supportsChess960))
             var finished = false
             try {
                 while (true) {
